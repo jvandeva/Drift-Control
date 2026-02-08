@@ -1,0 +1,2457 @@
+﻿\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry} % or your preferred margins
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+%\input{C:/Users/jv3/OneNoteLaTeX/theoremEnv.tex}
+\usepackage{amsthm}
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+\newtheorem{note}{Comment}
+\newtheorem{corollary}{Corollary}
+\newtheorem{observation}{Observation}
+\newtheorem{question}{Question}
+\newtheorem{example}[theorem]{Example}
+\begin{document}
+\section{Extended Parametric Shortest Path (EPSP) for Smooth Pasting}
+\paragraph{The Motivating Problem} Given 
+\begin{itemize}
+\item A set ${\mathcal M}$ of modes $i = 1,2,\ldots,n$ with drift rates $u:{\mathcal M}\to {\mathbb R}$ with $u[i] < u[i+1]$ for each $i=1, 2, \ldots, n$, none of which is $0$, 
+\item A variance parameter $\sigma > 0$,
+\item A processing cost $p$ and holding cost $h$,
+\item Boundary control costs $M > -p > -U$ and an operating range $[0, \Theta]$, where $\Theta > 0$, and
+\item Changeover costs $K>0$ satisfying the triangle inequality: $K[i,j] + K[j,k] \ge K[i,k]$ for each triple $\{i,j,k\}$ of distinct modes, 
+\end{itemize}
+find a minimum average cost {\it policy}. 
+
+A {\it policy} $\Phi$ in this context is given by a pair of mappings $\beta:{\mathcal M} \to {\mathcal M}$ and $\tau: {\mathcal M} \to {\mathcal M}$ together with points $\{s_i: i\in {\mathcal M}\}$ and $\{S_i: i\in {\mathcal M}\}$ all in $[0, \Theta]$, satisfying:
+\begin{itemize}
+\item $\beta[i] \ge i$ and $\tau[i] \le i$ for each $i \in {\mathcal M}$, 
+\item If $\beta[i] = i$, $s_i = 0$, otherwise $s_{\beta[i]} < s_i <S_{\beta[i]}$,
+\item If $\tau[i] = i$, $S_i = \Theta$, otherwise $s_{\tau[i]} < S_i <S_{\tau[i]}$, 
+\item The policy graph $G(\beta, \tau)$ with vertices ${\mathcal M}$ and edges $\{i\to \beta[i]: i \in {\mathcal M}\}\cup\{i\to \tau[i]: i \in {\mathcal M}\}$ is connected and among its strongly connected components, exactly one has no outgoing edges. 
+\end{itemize}
+We refer to the modes of the policy $\Phi$ in the strongly connected component of $G(\beta, \tau)$ with no outgoing edges as {\it recurrent} and the remaining modes as  {\it transient}. If every mode is recurrent we call the policy a recurrent policy. Any edge $i\to j$ of the policy graph  $G(\beta, \tau)$ from a recurrent mode $i$ must have $j$ recurrent, otherwise $i\to j$ would be an outgoing edge, contradicting the assumption that $i$ is recurrent. 
+The policy $\Phi$ means that the policy maintains mode $i$ until the state (following a Brownian motion  with drift rate $u[i]$  and variance parameter $\sigma$) hits either $s_i$ or $S_i$. If the state first hits $s_i$, the policy either changes to mode $\beta[i]$ at a cost $K[i,\beta[i]]$ if $\beta[i] > i$ or, if $\beta[i] =i$, pays the boundary cost $U$ per unit for instantaneous controls to keep the state from falling below 0. Similarly, if the state first hits $S_i$, the policy either changes to mode $\tau[i]$ at a cost $K[i,\tau[i]]$ if $\tau[i] < i$ or, if $\tau[i] = i$, pays the boundary cost $M$ per unit for instantaneous controls to keep the state from rising above $\Theta$. 
+
+Under the policy $\Phi$, the drift rate is $\mu(t) = u_i$ for $T_i \le t < T_{i+1}$, where $T_0 = 0$ and $\{T_i: i = 1,2, \ldots\}$ is the sequence of hitting times. The {\it average cost} of the policy $\Phi$ is 
+\[\limsup_{T\to\infty}\frac{1}{T}{\mathbb E}\left[\int_0^T(p \mu[t]+h X[t])\,dt + U L[T] + M R[T] + \sum_{i = 1}{N(T)}K[u_{i-1},u_i]\right],\] 
+where, for each $T\ge 0$, $N(T) =\sup\{n\ge 0: T_n \le T\}$ counts the number of changeovers up to time $T$ and $L$ and $R$ are the continuous, non-decreasing adapted processes with $L[0] = R[0] = 0$ such that the state of the system defined by
+\[X(T) = X(0) + \int_o^T\mu(t)\,dt +\sigma B(T) + L(T) -R(T), T \ge 0\] 
+is in $[0, \Theta]$. 
+
+
+
+\paragraph{Lower Bound Theorem}
+A scalar $\gamma$ is a lower bound on the average cost of any policy if there exist functions $\delta[\cdot,i]:[0,\Theta]\to {\mathbb R}$ for $i \in {\mathcal M}$ and scalars $\{k[i]: i \in {\mathcal M}\}$ such that:
+\begin{enumerate}
+\item For each $i \in {\mathcal M}$, $\delta[\cdot,i]$ is continuous on $[0,\Theta]$ and is differentiable at all but a finite set of points on $[0, \Theta]$\label{lb:C1}
+\item The ODE Inequality: For each $i \in {\mathcal M}$, \label{lb:ODEIneq}
+\begin{equation}
+\frac{\sigma^2}{2}\partial_x\delta[x,i] + u[i](\delta[x,i]+p) + h x \ge \gamma \label{lb:ODEIneq}
+\end{equation}
+ for all $x\in[0,\Theta]$ such that $\partial_x\delta[x,i]$ is defined.
+\item  Boundary Conditions: For each $i \in {\mathcal M}$, $\delta[0,i]\ge -U$ and $\delta[\Theta,i] \le M$, \label{lb:Boundary}
+\item  Changeover Conditions: For each pair $i,j$ of distinct modes, \label{lb:Changeover}
+\[ k[i] - k[j] + \max_{s\in [0, \Theta]}\int_0^s\left(\delta[x,i]-\delta[x,j]\right)\,dx \le K[i,j]\]
+\end{enumerate}
+
+
+\paragraph{Complementary Slackness Conditions} 
+A policy $\Phi$ and a scalar $\gamma$ together with functions $\delta[\cdot,i]:[0,\Theta]\to {\mathbb R}$ for $i \in {\mathcal M}$ and scalars $\{k[i]: i \in {\mathcal M}\}$ satisfying \ref{lb:C1} -- \ref{lb:Changeover} are optimal in the sense that the average cost of the policy $\Phi$ equals the lower bound $\gamma$ if and only if 
+\begin{enumerate}
+\item For each recurrent mode $i$,  \label{cs:ODE}
+\[\frac{\sigma^2}{2}\partial_x\delta[x,i] + u[i](\delta[x,i]+p) + h x = \gamma \text{ for all } x\in(s_i,S_i)\]
+\item For each recurrent mode $i$ with $\beta[i] = i$, $\delta[0,i] = -U$ \label{cs:-Uat0}
+\item For each recurrent mode $i$ with $\tau[i] = i$, $\delta[\Theta,i] = M$ \label{cs:MatTheta}
+\item For each recurrent mode $i$ with $\beta[i] >i$, \label{cs:ibetai=}
+\[ k[i] -k[\beta[i]] + \int_0^{s_i}(\delta[x,i]-\delta[x,\beta[i]])\,dx = K[i,\beta[i]]\]
+\item For each recurrent mode $i$ with $\tau[i] <i$,  \label{cs:itaui=}
+\[ k[i] -k[\tau[i]] + \int_0^{S_i}(\delta[x,i]-\delta[x,\tau[i]])\,dx = K[i,\tau[i]]\]
+\end{enumerate}
+
+\paragraph{The functions $g$ and the points $s[i,j]$}
+
+For each mode $i$, define the function
+\begin{equation}
+  g(x,i)
+  = c(i) \, e^{-\frac{2u(i)}{\sigma^2}x}
+    + \frac{h\sigma^2}{2u(i)^2}
+    - \frac{hx}{u(i)}
+    + \frac{\gamma}{u(i)}
+    - p.
+\end{equation}
+Note $g(\cdot,i)$ is the general solution to the  ODE
+\begin{equation}
+ \frac{\sigma^2}{2} \partial_xg(x,i) +  u(i)(g(x,i)+p) + hx = \gamma.\label{eq:ODE}
+\end{equation}
+
+To avoid ambiguity we define 
+\[
+ g^\prime(x,i) =  \partial_x g(x,i)
+  = -\frac{2u(i)}{\sigma^2} \, c(i) \, e^{-\frac{2u(i)}{\sigma^2}x} - \frac{h}{u(i)},
+\]
+and
+\[
+ g^{\prime\prime}(x,i) =  \partial_{xx} g(x,i)
+  = \frac{4u(i)^2}{\sigma^4} \, c(i) \, e^{-\frac{2u(i)}{\sigma^2}x}.
+\]
+Thus:
+\begin{itemize}
+\item If $c(i) > 0$, then $g(\cdot,i)$ is strictly convex.
+\item If $c(i) < 0$, then $g(\cdot,i)$ is strictly concave.
+\item If $c(i) = 0$, then $g(\cdot,i)$ is affine.
+\end{itemize}
+
+% --------------------------------------
+
+From \eqref{eq:ODE} we see that for any two modes $i$ and $j$, 
+\[
+ \frac{\sigma^2}{2} g^\prime(x,i) +  u(i)(g(x,i)+p) + hx = \gamma=  \frac{\sigma^2}{2}g^\prime(x,j) +  u(j)(g(x,j)+p) + hx
+\]
+for all $x \in \mathbb{R}$  and hence, if $g(x,i) = g(x,j)$ for some $x$, then 
+\begin{equation}
+  \frac{\sigma^2}{2} \bigl( g^\prime(x,i) -  g^\prime(x,j) \bigr)
+  = \bigl(u(j) - u(i)\bigr) \, \bigl(g(x,i)+p\bigr).
+  \label{eq:ODEidentity}
+\end{equation}
+
+
+% --------------------------------------
+\section{The points $x_p(i,\gamma)$ and $x_{-p}(i,\gamma)$}
+We define  $x_p(i,\gamma)$ to be a real solution of
+\[
+  g(x,i) = -p,
+  \qquad  g^\prime(x,i) > 0,
+\]
+if such a solution exists. When $c(i) \neq 0$, this solution is unique.
+
+If $g(\cdot,i)$ is strictly convex or concave (i.e.
+$c(i)\neq 0$), then there may be a second solution $x_{-p}(i,\gamma)$ satisfying
+\[
+  g(x,i)=-p,
+  \qquad  g^\prime(x,i) \le 0.
+\]
+This root is also unique when it exists and $c(i)\neq 0$.
+
+Explicit formulas for these roots are obtained by solving for the exponential term:
+\begin{align}
+  x_p(i,\gamma)
+    &= \frac{\gamma}{h}
+       + \frac{\sigma^2}{2u(i)} \Bigl(1 + W_{k_i}(Z_i)\Bigr),
+\\[4pt]
+  Z_i
+    &= \frac{2u(i)^2}{h\sigma^2}
+       \, e^{-1 - \frac{2 u(i)\gamma}{\sigma^2h}} \, c(i),
+\end{align}
+with branch index $k_i =\begin{cases} -1 & h u(i) > 0\\ 0& h u(i) < 0\end{cases}$.
+
+If $h = 0$,  the unique solution to $g(x,i) = -p$ is 
+\[ \frac{\sigma ^2}{2 u(i)}\log \left(-\frac{c(i) u(i)}{\gamma }\right), \]
+which is real when  $\frac{c(i)u(i)}{\gamma} < 0$. When that value is real it is $x_p(i,\gamma)$ when $c(i)u(i) < 0$ and 
+$x_{-p}(i,\gamma)$ when $c(i)u(i) > 0$.
+
+% --------------------------------------
+% --------------------------------------
+\section{Existence of $x_p(i,\gamma)$ and $x_{-p}(i,\gamma)$}
+From $g(x,i) = -p$, we see that
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2}x}
+=\frac{h}{u(i)}x
+-\frac{\gamma}{u(i)}
+-\frac{h\sigma^2}{2u(i)^2}.
+\]
+Multiply both sides by $\frac{2u(i)^2}{h\sigma^2}e^{\frac{2u(i)}{\sigma^2}x}$ to obtain
+\begin{equation*}
+\frac{2u(i)^2}{h\sigma^2}c(i)
+=
+\left(
+\frac{2u(i)}{\sigma^2}(x
+-\frac{\gamma}{h})
+-1
+\right)
+e^{\frac{2u(i)}{\sigma^2}x}.
+\end{equation*}
+Finally, multiply both sides  by
+\[
+e^{-1 - \frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}
+\]
+to obtain the canonical Lambert–$W$ form:
+\begin{equation}
+\left(
+\frac{2u(i)}{\sigma^2}(x
+-\frac{\gamma}{h})
+-1
+\right)
+e^{
+\frac{2u(i)}{\sigma^2}(x
+-\frac{\gamma}{h})
+-1}
+=
+\frac{2u(i)^2}{h\sigma^2}c(i)\,
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}. \label{eq:Lambert}
+\end{equation}
+
+From which we see that 
+\[
+x
+=
+\frac{\gamma}{h}
++
+\frac{\sigma^2}{2u(i)}
+\left(
+1 + W_k\!\left(
+\frac{2u(i)^2}{h\sigma^2}
+c(i)\,
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}
+\right)
+\right).
+\]
+Thus real solutions exist only when 
+\[
+-e^{-1}\le \frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i) \textrm{ if } k = 0
+\]
+\[
+-e^{-1}\le \frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i) < 0 \textrm{ if } k = -1.
+\]
+
+The formula for the roots is
+\begin{equation}
+  x = 
+  \frac{\gamma}{h}
+  +
+  \frac{\sigma^2}{2u(i)}
+  \left( 1 + W_k\left(\frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i)\right) \right),
+  \qquad k\in\{0,-1\}.
+  \label{eq:root-form}
+\end{equation}
+The slope condition selects the branch:
+\[
+   g^\prime(x,i) >0 \;\Longleftrightarrow\; k = 
+  \begin{cases}
+    -1, & h\,u(i) > 0,\\
+    0,  & h\,u(i) < 0,
+  \end{cases}
+  \qquad\text{(defines $x_p(i,\gamma)$),}
+\]
+\[
+   g^\prime(x,i) \le 0 \;\Longleftrightarrow\; k = 
+  \begin{cases}
+    0,  & h\,u(i) > 0,\\
+   -1, & h\,u(i) < 0,
+  \end{cases}
+  \qquad\text{(defines $x_{-p}(i,\gamma)$).}
+\]
+
+\subsection{Existence conditions}
+Because $ \frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i)$ has the same sign as $c(i)/h$, we obtain the following cases.
+
+\medskip
+\noindent
+\textbf{Case A: $h\,u(i)>0$.}  
+Then
+\[
+  x_p(i,\gamma) \text{ uses } W_{-1},\qquad
+  x_{-p}(i,\gamma) \text{ uses } W_0.
+\]
+\begin{itemize}
+\item $x_p(i,\gamma)$ exists iff
+\[
+- e^{-1}<\frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i) <0
+  \quad\Longleftrightarrow\quad
+  -\frac{h^2\sigma^2}{2u(i)^2}
+  e^{\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}
+<
+  h\,c(i)
+  \;<\; 0.
+\]
+
+\item $x_{-p}(i,\gamma)$ exists iff
+\[
+  - e^{-1}\le\frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i) 
+  \quad\Longleftrightarrow\quad
+  h\,c(i)
+  \;\ge\;
+  -\frac{h^2\sigma^2}{2u(i)^2}
+e^{\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}.
+\]
+\end{itemize}
+Note that when 
+$- e^{-1}=\frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i)$, the two branches $W_{0}$ and $W_{-1}$ coincide and only $x_{-p}(i,\gamma)$ exists.
+
+Thus both exist exactly when 
+\[
+  -\frac{h^2\sigma^2}{2u(i)^2}
+  e^{\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}
+<
+  h\,c(i) < 0.
+\]
+Note that when $h u(i) > 0$, if $x_p(i,\gamma)$ exists then so does $x_{-p}(i, \gamma)$. 
+\medskip
+
+\noindent
+\textbf{Case B: $h\,u(i)<0$.}  
+Then
+\[
+  x_p(i,\gamma) \text{ uses } W_0,\qquad
+  x_{-p}(i,\gamma) \text{ uses } W_{-1}.
+\]
+\begin{itemize}
+\item $x_p(i,\gamma)$ exists iff
+\[
+-e^{-1}< \frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i)
+  \quad\Longleftrightarrow\quad
+  h\,c(i) >
+  -\frac{h^2\sigma^2}{2u(i)^2}
+  e^{\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}.
+\]
+
+\item $x_{-p}(i,\gamma)$ exists iff
+\[
+-e^{-1}\le  \frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i) <0
+  \quad\Longleftrightarrow\quad
+  -\frac{h^2\sigma^2}{2u(i)^2}
+e^{\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}
+  \;\le\;
+  h\,c(i)
+  < 0.
+\]
+\end{itemize}
+
+Thus both exist exactly when
+\[
+  -\frac{h^2\sigma^2}{2u(i)^2}
+e^{\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}
+<
+  h\,c(i) 
+<0
+\]
+Note that when $h u(i) < 0$, $x_{-p}(i,\gamma)$ may not exist even if $x_p(i,\gamma)$ does. Specifically, if $h c(i) \ge 0$, $x_{-p}(i,\gamma)$ does not exist. 
+\medskip
+
+\subsection{Ordering the crossings}
+Assume throughout this subsection that, for the fixed mode \(i\), the point \(x_p(i,\gamma)\) exists and is real. Recall that, assuming the terms exist,
+\[
+  x_p(i,\gamma) - \frac{\gamma}{h}
+  = \frac{\sigma^2}{2u(i)}\bigl(1 + W_{k_p}\left(\frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i)\right )\bigr),
+\]
+\[
+  x_{-p}(i,\gamma) - \frac{\gamma}{h}
+  = \frac{\sigma^2}{2u(i)}\bigl(1 + W_{k_{-p}}\left(\frac{2u(i)^2}{h\sigma^2}
+e^{-1 -\frac{2u(i)}{\sigma^2}\frac{\gamma}{h}}c(i)\right)\bigr).
+\]
+
+
+\paragraph{Case A: \(h\,u(i)>0\).}
+In this case,   $k_{-p}=0$, $k_p=-1$ and the existence of \(x_p(i,\gamma)\) already implies the existence of \(x_{-p}(i,\gamma)\).
+\paragraph{Subcase A.1:}  $h>0$ (so $u(i)>0$)
+\begin{equation}\label{eq:caseA1-order}
+x_{p}(i,\gamma)\;<\;\frac{\gamma}{h}\;<\;x_{-p}(i,\gamma).
+\end{equation}
+\paragraph{Subcase A.2:}  $h<0$ (so $u(i)<0$)
+\begin{equation}\label{eq:caseA2-order}
+x_{-p}(i,\gamma)\;<\;\frac{\gamma}{h}\;<\;x_{p}(i,\gamma).
+\end{equation}
+
+
+\paragraph{Case B: \(h\,u(i)<0\).}
+In this case,   $k_{-p}=-1$, $k_p=0$ and the existence of \(x_{-p}(i,\gamma)\) is not automatic. Under the assumption that \(x_p(i,\gamma)\) is real,
+$x_{-p}(i,\gamma)$ exists if and only if $h\,c(i)<0$.
+\paragraph{Subcase B.1:} $h>0$ (so $u(i)<0$)
+\begin{eqnarray*}
+x_p(i,\gamma)& <& \frac{\gamma}{h}<x_{-p}(i,\gamma) \text{ if } c(i) < 0\\ 
+x_p(i,\gamma)& <&\frac{\gamma}{h}\quad\quad\quad\quad\quad\text{ if } c(i) \ge 0
+\end{eqnarray*}
+Symmetrically,
+\paragraph{Subcase B.2:} $h<0$ (so $u(i)>0$)
+\begin{eqnarray*}
+\text{ If }c(i) >0, x_{-p}(i,\gamma)&<& \frac{\gamma}{h}< x_p(i,\gamma)\\
+\text{ If }c(i) \le 0,\quad\quad\quad\quad & & \frac{\gamma}{h}< x_p(i,\gamma)
+\end{eqnarray*}
+
+In summary, if $h > 0$, 
+\begin{eqnarray*}
+x_p(i,\gamma)& <& \frac{\gamma}{h}<x_{-p}(i,\gamma) \text{ if } u(i) > 0 \text{ or } c(i) < 0\\ 
+x_p(i,\gamma)& <&\frac{\gamma}{h}\quad\quad\quad\quad\quad\text{ if } u(i) <0 \text{ and } c(i) \ge 0
+\end{eqnarray*} 
+and if $h < 0$, 
+\begin{eqnarray*}
+\text{ If }u(i) < 0 \text{ or } c(i) >0, x_{-p}(i,\gamma)&<& \frac{\gamma}{h}< x_p(i,\gamma)\\
+\text{ If }u(i) >0 \text{ and } c(i) \le 0,\quad\quad\quad\quad & & \frac{\gamma}{h}< x_p(i,\gamma)
+\end{eqnarray*}
+
+
+% --------------------------------------
+\section{Definitions of $s[i,j]$ and $s[j,i]$}
+Assume $i>j$ so $u(i)>u(j)$. Suppose $x_p(i,\gamma)$ and $x_p(j,\gamma)$ exist and are real.
+
+\medskip
+
+\noindent
+We define $s[i,j]$ to be the \emph{smallest} $x > x_p(j,\gamma)$ such that
+\[
+  g(x,i) = g(x,j) > -p,
+\]
+if such a point exists.
+
+Similarly, $s[j,i]$ is the \emph{largest} $x < x_p(i,\gamma)$ such that
+\[
+  g(x,i) = g(x,j) < -p,
+\]
+if such a point exists.
+
+These definitions are asymmetric in $i$ and $j$ and are defined with $i>j$.
+
+
+
+% --------------------------------------
+\begin{lemma}\label{lem:no-sij}
+  Let $i>j$ so that $u(i)>u(j)$, and assume $x_p(i,\gamma)$ and $x_p(j,\gamma)$
+  both exist and are real. If
+  \[
+    x_p(i,\gamma) \ge x_p(j,\gamma),
+  \]
+  then neither $s[i,j]$ nor $s[j,i]$ exists.
+\end{lemma}
+
+\begin{proof}
+Define $H(x)=g(x,i)-g(x,j)$.
+% --------------------------------------
+
+We first consider the case in which
+\[
+   x_p(i,\gamma)=x_p(j,\gamma)=y^*
+\]
+Since $H(y^*)=0$ and $g(y^*,i)=g(y^*,j)=-p$,  \eqref{eq:ODEidentity} implies
+\[
+H'(y^*)=\frac{2}{\sigma^2}(u(j)-u(i))\bigl(g(y^*,i)+p\bigr)=0.
+\] 
+The equation $H'(y^*)=0$ fixes $c(j)$ in terms of $c(i)$, and consequently,
+\begin{equation}\label{eq:H2_at_y}
+  H''(y^*)
+  \;=\;
+  -\,\frac{2}{\sigma^2}\,\bigl(u(i)-u(j)\bigr)\,g^\prime(y^*,i)\;<\;0.
+\end{equation}
+ Hence there exists $\varepsilon>0$ such that
+\begin{equation}\label{eq:H_negative_right}
+  H(x)<0 \qquad \text{for all }x\in\,(y^*,\,y^*+\varepsilon).
+\end{equation}
+
+If $H$ has no zero in $(y^*,\infty)$, then clearly  $s[i,j]$ does not exist.
+If $H$ has at least one zero in $(y^*,\infty)$, let $x^*>y^*$ be the \emph{smallest} such zero, so
+\[
+H(x^*)=0,\qquad H(x)<0\ \text{for }x\in(y^*,x^*).
+\]
+and $H'(x^*)>0$. By \eqref{eq:ODEidentity}
+\[
+\frac{\sigma^2}{2}H'(x^*)=(u(j)-u(i))\bigl(g(x^*,i)+p\bigr).
+\]
+Because $u(i)>u(j)$ and $H'(x^*)>0$, it follows that
+\[
+g(x^*,i)=g(x^*,j)<-p.
+\label{eq:below_at_xstar}
+\]
+Consequently, $g(\cdot,i)$ and $g(\cdot,j)$ must both be concave and must lie below $-p$ on $[x^*, \infty)$, precluding the possibility that $s[i,j]$ exists. 
+
+Similar arguments show $s[j,i]$ does not exist 
+
+We next consider the case in which 
+\[
+   x_p(i,\gamma)> x_p(j,\gamma) = y^*.
+\]
+
+% First, observe that \begin{equation}\label{eq:j-above-right}   g(x,j) > -p \quad \text{for all } x \in (y^*,\, \min\{x_{-p}(j,\gamma),\,\infty\}), \end{equation} and if  $x_{-p}(j,\gamma)$ exists, then $g(x,j) < -p$ for all $x > x_{-p}(j,\gamma)$. If $x_{-p}(j,\gamma)$ does not exist, then $g(x,j) > -p$ for all $x>y^*$.
+
+Assume, to the contrary, that $s[i,j]$ exists and equals $x^*$.
+Then, by definition,
+\[
+x^*>y^*
+\text{ and  }
+g(x^*,i)=g(x^*,j)>-p.
+\]
+
+By \eqref{eq:ODEidentity},
+\[
+H^\prime(x^*)
+=
+\frac{2}{\sigma^2}\bigl(u(j)-u(i)\bigr)\bigl(g(x^*,i)+p\bigr)
+<0,
+\]
+since $u(i)>u(j)$ and $g(x^*,i)>-p$. Thus, 
+\[
+H(x)>0
+\quad\text{for all }x\in(y^*,x^*].
+\]
+
+Because $g(\cdot,j)$ is either convex or concave, and
+\[
+g(y^*,j)=-p,
+\qquad
+ g^\prime(y^*,j)>0,
+\qquad
+g(x^*,j)>-p,
+\]
+it follows that
+\[
+g(x,j)>-p
+\quad\text{for all }x\in(y^*,x^*].
+\]
+Hence
+\[
+g(x,i)>g(x,j)>-p
+\quad\text{for all }x\in(y^*,x^*].
+\]
+
+Since $g(x,i)>g(x,j)>-p$ for all $x\in(y^*,x^*]$ and $x_p(i,\gamma) > y^*$, 
+it must be the case that
+\[
+x_p(i,\gamma)>x^*,
+\]
+and indeed the second crossing $x_{-p}(i,\gamma)$ must also exist and satisfy
+\[
+x_p(i,\gamma)>x_{-p}(i,\gamma)>x^*.
+\]
+
+In particular, $g(\cdot,i)$ must be convex, so $c(i)>0$, and the existence
+conditions for $x_{-p}(i,\gamma)$ imply
+\[
+-\frac{h^2\sigma^2}{2u(i)^2}
+e^{\frac{2u(i)\gamma}{h\sigma^2}}
+< h\,c(i) < 0,
+\]
+which implies $h<0$.
+
+Consequently,
+\[
+y^* < x^* < x_{-p}(i,\gamma) < \frac{\gamma}{h} < x_p(i,\gamma).
+\tag{$\dagger$}
+\label{eq:ordering-contradiction}
+\]
+
+We now show that \eqref{eq:ordering-contradiction} is impossible.
+
+\medskip
+\noindent\emph{Case 1: $u(j)<u(i)<0$.}
+Then $0<h\,u(i)<h\,u(j)$, and
+\begin{align*}
+x_p(j,\gamma)
+&=
+\frac{\gamma}{h}
++
+\frac{\sigma^2}{2u(j)}
+\Bigl(1+W_{-1}(A_j)\Bigr)
+<
+\frac{\gamma}{h}
++
+\frac{\sigma^2}{2u(i)}
+\Bigl(1+W_{0}(A_i)\Bigr)=x_{-p}(i,\gamma),
+\end{align*}
+where
+\[
+A_k
+=
+\frac{2u(k)^2}{h\sigma^2}
+e^{-1-\frac{2u(k)\gamma}{h\sigma^2}}c(k).
+\]
+
+Since, $W_{-1}(A_j)\le -1$ and $W_{0}(A_i)\ge -1$, this implies
+\[0 < \frac{\sigma^2}{2u(j)}
+\Bigl(1+W_{-1}(A_j)\Bigr) < \frac{\sigma^2}{2u(j)}
+\Bigl(1+W_{-1}(A_j)\Bigr) < 0\]
+a contradiction.
+
+\medskip
+\noindent\emph{Case 2: $u(j)>0$.}
+Then
+\[
+x_p(j,\gamma)
+=
+\frac{\gamma}{h}
++
+\frac{\sigma^2}{2u(j)}
+\Bigl(1+W_{0}(A_j)\Bigr),
+\]
+and the inequality $x_p(j,\gamma)<x_{-p}(i,\gamma)$ implies
+\[
+0 <\frac{\sigma^2}{2u(j)}
+\Bigl(1+W_{0}(A_j)\Bigr)
+<
+\frac{\sigma^2}{2u(i)}
+\Bigl(1+W_{-1}(A_i)\Bigr) <0,
+\]
+ a contradiction.
+
+\medskip
+A symmetric argument shows that
+$s[j,i]$ does not exist.
+\end{proof}
+
+\begin{lemma}\label{lem:converse-no-sij-hpos}
+Assume \(h>0\) and let \(i>j\) so that \(u(i)>u(j)\).
+Assume further that \(x_p(i,\gamma)\) and \(x_p(j,\gamma)\) exist and satisfy
+\begin{equation}\label{eq:xp-order}
+x_p(i,\gamma)<x_p(j,\gamma).
+\end{equation}
+Then $s[j,i]$ exists and \(s[i,j]\) exists if and only if one of the following holds:
+\begin{enumerate}
+\item \(u(j)>0\) and \(x_{-p}(i,\gamma)<x_{-p}(j,\gamma)\);
+\item \(u(i)>0>u(j)\) and either \(c(j)\ge 0\) or \(x_{-p}(i,\gamma)<x_{-p}(j,\gamma)\);
+\item \(0>u(i)>u(j)\) and \(c(j)>0\).
+\end{enumerate}
+In all remaining cases, the crossing \(s[i,j]\) does not exist.
+\end{lemma}
+
+\begin{proof}
+By definition, \(s[i,j]\), if it exists, is the smallest \(x>x_p(j,\gamma)\)
+such that
+\[
+g(x,i)=g(x,j)>-p.
+\]
+Define
+\[
+H(x)=g(x,i)-g(x,j).
+\]
+By continuity of \(H\), existence of \(s[i,j]\) is equivalent to the
+existence of a sign change of \(H\) on an interval of the form
+\((x_p(j,\gamma),R)\), where \(R\) is the first point to the right at which
+either \(g(\cdot,i)\) or \(g(\cdot,j)\) attains the level \(-p\), if such a
+point exists.
+
+We first record the sign at the left endpoint.
+From \eqref{eq:xp-order} and the definition of \(x_p(\cdot,\gamma)\),
+$g(x_p(j,\gamma),j)=-p$.
+To determine the value of \(g(x_p(j,\gamma),i)\), we distinguish two cases.
+
+If \(x_{-p}(i,\gamma)\) does not exist, then
+\[
+g(x,i)>-p \qquad \text{for all } x>x_p(i,\gamma),
+\]
+and since \(x_p(i,\gamma)<x_p(j,\gamma)\) by \eqref{eq:xp-order}, it follows that
+\[
+g(x_p(j,\gamma),i)>-p.
+\]
+
+If \(x_{-p}(i,\gamma)\) exists, then
+\[
+g(x,i)>-p \qquad \text{for all } x\in\bigl(x_p(i,\gamma),\,x_{-p}(i,\gamma)\bigr).
+\]
+In this case, 
+\[
+x_p(i,\gamma)<x_p(j,\gamma)<\frac{\gamma}{h}<x_{-p}(i,\gamma),
+\]
+and therefore again \(g(x_p(j,\gamma),i)>-p\).
+so
+\begin{equation}\label{eq:left-sign}
+H\bigl(x_p(j,\gamma)\bigr)>0.
+\end{equation}
+
+We now consider the possible cases.
+
+\smallskip
+\noindent\emph{Case 1: \(u(j)>0\).}
+Then both \(x_{-p}(i,\gamma)\) and \(x_{-p}(j,\gamma)\) exist.
+If \(x_{-p}(i,\gamma)<x_{-p}(j,\gamma)\), then at \(x=x_{-p}(i,\gamma)\),
+\[
+g(x,i)=-p
+\quad\text{and}\quad
+g(x,j)>-p,
+\]
+so \(H_{i,j}(x)<0\).
+Together with \eqref{eq:left-sign}, this yields a sign change and hence
+existence of \(s[i,j]\).
+If instead \(x_{-p}(j,\gamma)\le x_{-p}(i,\gamma)\), then at
+\(x=x_{-p}(j,\gamma)\),
+\[
+g(x,j)=-p
+\quad\text{and}\quad
+g(x,i)\ge -p,
+\]
+so \(H(x)\ge 0\), and no sign change occurs.
+Thus \(s[i,j]\) exists precisely when \(x_{-p}(i,\gamma)<x_{-p}(j,\gamma)\).
+
+\smallskip
+\noindent\emph{Case 2: \(u(i)>0>u(j)\).}
+Then \(x_{-p}(i,\gamma)\) exists, while \(x_{-p}(j,\gamma)\) exists if and only
+if \(c(j)<0\).
+If \(c(j)\ge 0\), then \(g(x,j)>-p\) for all \(x>x_p(j,\gamma)\), and at
+\(x=x_{-p}(i,\gamma)\) we have
+\[
+g(x,i)=-p
+\quad\text{and}\quad
+g(x,j)>-p,
+\]
+so \(H_{i,j}(x)<0\), yielding a sign change and existence of \(s[i,j]\).
+If \(c(j)<0\), then both \(x_{-p}(i,\gamma)\) and \(x_{-p}(j,\gamma)\) exist, and
+the same endpoint comparison as in Case~1 shows that a sign change occurs if
+and only if \(x_{-p}(i,\gamma)<x_{-p}(j,\gamma)\).
+
+\smallskip
+\noindent\emph{Case 3: \(0>u(i)>u(j)\).}
+
+\smallskip
+\emph{Subcase 3(a): \(c(i)<0\).}
+Then \(x_{-p}(i,\gamma)\) exists, and the admissible interval for a crossing
+is \((x_p(j,\gamma),x_{-p}(i,\gamma))\).
+The existence of \(s[i,j]\) is therefore determined by the relative ordering
+of \(x_{-p}(i,\gamma)\) and \(x_{-p}(j,\gamma)\), exactly as in Cases~1 and~2.
+
+\smallskip
+\emph{Subcase 3(b): \(c(i)\ge 0\) and \(c(j)\ge 0\).}
+In this case neither \(x_{-p}(i,\gamma)\) nor \(x_{-p}(j,\gamma)\) exists.
+Consequently,
+\[
+g(x,i)>-p \quad \text{and} \quad g(x,j)>-p
+\qquad \text{for all } x>x_p(j,\gamma),
+\]
+so any zero of \(H(x):=g(x,i)-g(x,j)\) on \((x_p(j,\gamma),\infty)\) would be
+admissible.
+
+From the explicit form of \(g\), one finds
+\[
+\lim_{x\to\infty} H(x)=
+\begin{cases}
+-\infty, & \text{if } c(j)>0,\\[4pt]
++\infty, & \text{if } c(j)=0.
+\end{cases}
+\]
+Together with \eqref{eq:left-sign}, this shows that a sign change of \(H\)
+occurs if and only if \(c(j)>0\), and in that case \(s[i,j]\) exists.
+
+We now justify the limit of \(H(x)\) as \(x\to\infty\) in the present subcase.
+Recall that
+\[
+H(x)
+=
+c(i)e^{-\frac{2u(i)}{\sigma^2}x}
+-
+c(j)e^{-\frac{2u(j)}{\sigma^2}x}
+-
+\frac{hx}{u(i)}
++
+\frac{hx}{u(j)}
++
+\frac{h\sigma^2}{2u(i)^2}
+-
+\frac{h\sigma^2}{2u(j)^2}
++
+\frac{\gamma}{u(i)}
+-
+\frac{\gamma}{u(j)}.
+\]
+
+The exponential part of \(H\) may be written as
+\[
+c(i)e^{ -\frac{2u(i)}{\sigma^2}x} - c(j)e^{ -\frac{2u(j)}{\sigma^2} x}
+=
+e^{ -\frac{2u(j)}{\sigma^2} x}
+\Bigl(
+c(i)e^{ -\frac{2u(u(i)-u(j))}{\sigma^2}x} - c(j)
+\Bigr).
+\]
+
+Because \(u(i)-u(j)>0\), we have
+\[
+e^{ -\frac{2u(u(i)-u(j))}{\sigma^2}x}\longrightarrow 0
+\qquad\text{as }x\to\infty.
+\]
+Hence,
+\[
+c(i)e^{-\frac{2u(u(i)-u(j))}{\sigma^2}x} - c(j)
+\longrightarrow
+-\,c(j).
+\]
+
+We now distinguish two cases.
+
+\medskip
+\noindent\emph{If \(c(j)>0\).}
+Since
+\[
+c(i)e^{-\frac{2u(u(i)-u(j))}{\sigma^2})x}-c(j)\longrightarrow -c(j),
+\]
+there exists \(X>0\) such that for all \(x\ge X\),
+\[
+c(i)e^{-\frac{2u(u(i)-u(j))}{\sigma^2}x}-c(j)\le -\tfrac12 c(j).
+\]
+Hence,
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2 }x}-c(j)e^{-\frac{2u(j)}{\sigma^2}x}
+\le -\tfrac12 c(j)e^{-\frac{2u(j)}{\sigma^2} x},
+\]
+and therefore
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2} x}-c(j)e^{-\frac{2u(j)}{\sigma^2} x}\longrightarrow -\infty.
+\]
+
+\medskip
+\noindent\emph{If \(c(j)=0\).}
+In this case the exponential contribution reduces to
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2} x},
+\]
+which diverges to \(+\infty\) if \(c(i)>0\), and is identically zero if \(c(i)=0\).
+Moreover, the linear term
+\[
+-\frac{hx}{u(i)}+\frac{hx}{u(j)}
+=
+hx\Bigl(\frac{1}{|u(i)|}-\frac{1}{|u(j)|}\Bigr)
+\]
+is strictly positive for all $x > 0$, since
+\(|u(i)|<|u(j)|\).
+Consequently,
+\[
+\lim_{x\to\infty} H(x)=+\infty .
+\]
+
+\smallskip
+\noindent
+The three cases together give the stated characterization, and no other
+possibilities arise.
+
+We now establish the existence of \(s[j,i]\) under the assumptions
+\(h>0\), \(u(i)>u(j)\), and \eqref{eq:xp-order}.
+
+By definition, \(s[j,i]\), if it exists, is the largest \(x<x_p(i,\gamma)\)
+such that
+\[
+g(x,i)=g(x,j)<-p.
+\]
+Define
+\[
+H(x)=g(x,i)-g(x,j).
+\]
+
+Note that, under \(h>0\) no point \(x_{-p}(\cdot,\gamma)\) lies to the left of
+\(x_p(i,\gamma)\). Consequently,
+\[
+g(x,k)<-p \qquad \text{for all } x<x_p(i,\gamma),\ k\in\{i,j\},
+\]
+so every zero of \(H\) in \((-\infty,x_p(i,\gamma))\) is admissible.
+By continuity of \(H\), existence of \(s[j,i]\) is equivalent to the existence
+of a sign change of \(H\) on an interval of the form
+\((-\infty,x_p(i,\gamma))\).
+
+\smallskip
+\noindent\emph{Sign at the right endpoint.}
+From the definition of \(x_p(\cdot,\gamma)\),
+\[
+g(x_p(i,\gamma),i)=-p.
+\]
+Since \(x_p(i,\gamma)<x_p(j,\gamma)\) by \eqref{eq:xp-order}, and since
+\(g(x,j)<-p\) for all \(x<x_p(j,\gamma)\), it follows that
+\[
+g(x_p(i,\gamma),j)<-p,
+\]
+and therefore
+\begin{equation}\label{eq:right-sign-sji}
+H\bigl(x_p(i,\gamma)\bigr)>0.
+\end{equation}
+
+
+We now analyze the behavior of \(H(x)\) as \(x\to-\infty\).
+
+\smallskip
+\noindent\emph{Case 1: \(u(i)>u(j)>0\).}
+In this case \(c(i)<0\) and \(c(j)<0\).
+As \(x\to-\infty\),
+\[
+e^{-\frac{2u(i)}{\sigma^2}x}\to +\infty,
+\qquad
+e^{-\frac{2u(j)}{\sigma^2}x}\to +\infty,
+\]
+with
+\[
+\frac{2u(i)}{\sigma^2}>\frac{2u(j)}{\sigma^2}.
+\]
+Thus
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2}x}
+-
+c(j)e^{-\frac{2u(j)}{\sigma^2}x}
+=
+-|c(i)|e^{-\frac{2u(i)}{\sigma^2}x}
++
+|c(j)|e^{-\frac{2u(j)}{\sigma^2}x}
+\longrightarrow -\infty.
+\]
+The remaining terms in \(H(x)\) grow at most linearly in \(x\) and are therefore
+negligible in comparison.
+Hence
+\[
+\lim_{x\to-\infty}H(x)=-\infty.
+\]
+
+\smallskip
+\noindent\emph{Case 2: \(u(i)>0>u(j)\).}
+Here \(c(i)<0\), while the sign of \(c(j)\) is irrelevant.
+As \(x\to-\infty\),
+\[
+e^{-\frac{2u(i)}{\sigma^2}x}\to +\infty,
+\qquad
+e^{-\frac{2u(j)}{\sigma^2}x}\to 0.
+\]
+Thus
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2}x}\to -\infty,
+\qquad
+c(j)e^{-\frac{2u(j)}{\sigma^2}x}\to 0.
+\]
+The linear term in \(g(x,j)\) grows at most linearly as \(x\to-\infty\), and is
+dominated by the exponentially diverging term in \(g(x,i)\).
+Therefore,
+\[
+\lim_{x\to-\infty}H(x)=-\infty.
+\]
+
+\smallskip
+\noindent\emph{Case 3: \(0>u(i)>u(j)\).}
+In this case
+\[
+e^{-\frac{2u(i)}{\sigma^2}x}\to 0,
+\qquad
+e^{-\frac{2u(j)}{\sigma^2}x}\to 0
+\qquad \text{as } x\to-\infty,
+\]
+so the exponential terms in \(H(x)\) vanish.
+The leading contribution comes from the linear terms:
+\[
+-\frac{hx}{u(i)}+\frac{hx}{u(j)}
+=
+hx\Bigl(\frac{1}{|u(i)|}-\frac{1}{|u(j)|}\Bigr).
+\]
+Since \(0>u(i)>u(j)\), we have \(|u(i)|<|u(j)|\), and therefore
+\[
+\frac{1}{|u(i)|}-\frac{1}{|u(j)|}>0.
+\]
+As \(x\to-\infty\), it follows that
+\[
+hx\Bigl(\frac{1}{|u(i)|}-\frac{1}{|u(j)|}\Bigr)\longrightarrow -\infty,
+\]
+and hence
+\[
+\lim_{x\to-\infty}H(x)=-\infty.
+\]
+
+\smallskip
+\noindent
+In all cases,
+\[
+H\bigl(x_p(i,\gamma)\bigr)>0
+\quad\text{and}\quad
+\lim_{x\to-\infty}H(x)=-\infty.
+\]
+Since \(H\) has at most one zero on \((-\infty,x_p(i,\gamma))\), it follows that
+a unique admissible crossing exists in this interval.
+This crossing is \(s[j,i]\)
+\end{proof}
+
+\begin{lemma}\label{lem:exist-sij-hneg}
+Assume $h<0$ and let $i>j$ so that $u(i)>u(j)$.
+Assume further that $x_p(i,\gamma)$ and $x_p(j,\gamma)$ exist and satisfy
+\begin{equation}\label{eq:xp-order-hneg}
+x_p(i,\gamma)<x_p(j,\gamma).
+\end{equation}
+Then $s[i,j]$ exists.
+\end{lemma}
+
+\begin{proof}
+By definition, $s[i,j]$, if it exists, is the smallest $x>x_p(j,\gamma)$ such that
+\[
+g(x,i)=g(x,j)>-p.
+\]
+Define
+\[
+H(x)=g(x,i)-g(x,j).
+\]
+
+\emph{Admissibility to the right of $x_p(j,\gamma)$.}
+For $h<0$ and any mode $k$, whenever $x_{-p}(k,\gamma)$ exists one has
+\[
+x_{-p}(k,\gamma)\;<\;\frac{\gamma}{h}\;<\;x_p(k,\gamma).
+\]
+In particular, no point $x_{-p}(\cdot,\gamma)$ lies to the right of $x_p(j,\gamma)$.
+Hence, for all $x>x_p(j,\gamma)$,
+\[
+g(x,k)>-p\qquad(k\in\{i,j\}).
+\]
+It follows that every zero of $H$ in the interval $(x_p(j,\gamma),\infty)$ is admissible.
+By continuity of $H$, existence of $s[i,j]$ is therefore equivalent to the existence
+of a sign change of $H$ on $(x_p(j,\gamma),\infty)$.
+
+\smallskip
+\noindent\emph{Sign at the left endpoint.}
+From the definition of $x_p(\cdot,\gamma)$,
+\[
+g(x_p(j,\gamma),j)=-p.
+\]
+Using \eqref{eq:xp-order-hneg}, one has $x_p(j,\gamma)>x_p(i,\gamma)$ and, as noted above,
+$g(x,i)>-p$ for all $x>x_p(i,\gamma)$.
+Therefore
+\begin{equation}\label{eq:left-sign-hneg}
+H\bigl(x_p(j,\gamma)\bigr)=g(x_p(j,\gamma),i)-g(x_p(j,\gamma),j)>0.
+\end{equation}
+
+\smallskip
+\noindent\emph{Right–tail behaviour as $x\to\infty$.}
+Recall
+\[
+g(x,k)
+=
+c(k)\,e^{-\frac{2u(k)}{\sigma^2}x}
++\frac{h\sigma^2}{2u(k)^2}
+-\frac{hx}{u(k)}
++\frac{\gamma}{u(k)}
+-p,\qquad k\in\{i,j\}.
+\]
+We will show that $\lim_{x\to\infty}H(x)=-\infty$ in all drift configurations
+compatible with $u(i)>u(j)$, which combined with \eqref{eq:left-sign-hneg}
+gives a sign change of $H$ on $(x_p(j,\gamma),\infty)$ and hence existence
+of $s[i,j]$.
+
+\smallskip
+\noindent\emph{Case A: $u(j)>0$ (hence $u(i)>u(j)>0$).}
+Here $e^{-\frac{2u(\cdot)}{\sigma^2}x}\to 0$ as $x\to\infty$, so the linear terms dominate:
+\[
+H(x)
+=
+-\frac{hx}{u(i)}+\frac{hx}{u(j)}+\text{(bounded terms)}
+=
+hx\!\left(\frac{1}{u(j)}-\frac{1}{u(i)}\right)+\text{(bounded terms)}.
+\]
+Since $h<0$ and $u(i)>u(j)>0$, we have $\frac{1}{u(j)}-\frac{1}{u(i)}>0$; hence
+\[
+\lim_{x\to\infty}H(x)=-\infty.
+\]
+
+\smallskip
+\noindent\emph{Case B: $u(i)>0>u(j)$.}
+Then $e^{-\frac{2u(i)}{\sigma^2}x}\to 0$ while
+$-\frac{2u(j)}{\sigma^2}>0$ and thus $e^{-\frac{2u(j)}{\sigma^2}x}\to\infty$ as $x\to\infty$.
+Write the exponential part of $H$ as
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2}x}-c(j)e^{-\frac{2u(j)}{\sigma^2}x}
+=
+e^{-\frac{2u(j)}{\sigma^2}x}\!\left(
+c(i)e^{-\frac{2\,(u(i)-u(j))}{\sigma^2}x}-c(j)\right).
+\]
+Because $u(i)-u(j)>0$, the factor $e^{-\frac{2\,(u(i)-u(j))}{\sigma^2}x}\to 0$ as $x\to\infty$,
+so the bracket converges to $-c(j)$.
+Under $h<0$ and $u(j)<0$, the existence of $x_p(j,\gamma)$ forces $c(j)>0$.
+Hence there exists $X>0$ such that for all $x\ge X$,
+\[
+c(i)e^{-\frac{2\,(u(i)-u(j))}{\sigma^2}x}-c(j)\;\le\;-\tfrac12\,c(j)\;<0,
+\]
+and therefore
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2}x}-c(j)e^{-\frac{2u(j)}{\sigma^2}x}
+\;\le\;
+-\tfrac12\,c(j)\,e^{-\frac{2u(j)}{\sigma^2}x}\;\longrightarrow\;-\infty.
+\]
+Since the remaining terms in $H(x)$ grow at most linearly in $x$, the limit of $H(x)$ is $-\infty$.
+
+\smallskip
+\noindent\emph{Case C: $0>u(i)>u(j)$.}
+Now $-\frac{2u(i)}{\sigma^2}>0$ and $-\frac{2u(j)}{\sigma^2}>0$, so both exponentials diverge as $x\to\infty$.
+Because \(u(i)-u(j)>0\), we have
+\[
+e^{-\frac{2(u(i)-u(j))}{\sigma^2}x}\longrightarrow 0
+\qquad\text{as }x\to\infty.
+\]
+Since \(c(j)>0\), there exists \(X_0>0\) such that for all \(x\ge X_0\),
+\[
+c(i)e^{-\frac{2(u(i)-u(j))}{\sigma^2}x}\le \tfrac12\,c(j).
+\]
+It follows that for all \(x\ge X_0\),
+\[
+c(i)e^{-\frac{2(u(i)-u(j))}{\sigma^2}x}-c(j)\le -\tfrac12\,c(j).
+\]
+Multiplying by \(e^{-\frac{2u(j)}{\sigma^2}x}>0\), we obtain
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2}x}
+-
+c(j)e^{-\frac{2u(j)}{\sigma^2}x}
+\le
+-\tfrac12\,c(j)\,e^{-\frac{2u(j)}{\sigma^2}x}.
+\]
+Since \(-\frac{2u(j)}{\sigma^2}>0\), the right–hand side diverges to
+\(-\infty\) as \(x\to\infty\).
+Again, the remaining terms in $H(x)$ grow at most linearly and are dominated by the
+negative exponential divergence, so $\lim_{x\to\infty}H(x)=-\infty$.
+
+\smallskip
+\noindent
+In all cases we have
+\[
+H\bigl(x_p(j,\gamma)\bigr)>0
+\quad\text{and}\quad
+\lim_{x\to\infty}H(x)=-\infty.
+\]
+By continuity of $H$, there exists $x^\ast\in(x_p(j,\gamma),\infty)$ with $H(x^\ast)=0$.
+Every such zero is admissible by the paragraph on admissibility above. Therefore $s[i,j]$ exists.
+\end{proof}
+
+
+
+\begin{lemma}\label{lem:converse-no-sji-hneg}
+Assume $h<0$ and let $i>j$ so that $u(i)>u(j)$.
+Assume further that $x_p(i,\gamma)$ and $x_p(j,\gamma)$ exist and satisfy
+\begin{equation}\label{eq:xp-order-hneg}
+x_p(i,\gamma)<x_p(j,\gamma).
+\end{equation}
+Then $s[j,i]$ exists if and only if one of the following holds:
+\begin{enumerate}
+\item $u(i)>0$ and either $c(i)\le 0$ or $x_{-p}(j,\gamma)>x_{-p}(i,\gamma)$;
+\item $0>u(i)$ and $x_{-p}(j,\gamma)>x_{-p}(i,\gamma)$.
+\end{enumerate}
+In all remaining cases, the crossing $s[j,i]$ does not exist.
+\end{lemma}
+
+
+\begin{proof}
+By definition, $s[j,i]$, if it exists, is the largest $x<x_p(i,\gamma)$ such that
+\[
+g(x,i)=g(x,j)<-p.
+\]
+Define
+\[
+H(x)=g(x,i)-g(x,j).
+\]
+
+\emph{Admissibility on the left of $x_p(i,\gamma)$.}
+For $h<0$ and any mode $k$, whenever $x_{-p}(k,\gamma)$ exists one has
+\[
+x_{-p}(k,\gamma)\;<\;\frac{\gamma}{h}\;<\;x_p(k,\gamma).
+\]
+In particular, no point $x_{-p}(\cdot,\gamma)$ lies to the left of $x_p(i,\gamma)$.
+Consequently,
+\[
+g(x,k)<-p \qquad \text{for all } x<x_p(i,\gamma),\ k\in\{i,j\}.
+\]
+Hence every zero of $H$ in the interval $(-\infty,\,x_p(i,\gamma))$ is admissible.
+By continuity of $H$, existence of $s[j,i]$ is equivalent to the existence of a sign
+change of $H$ on an interval of the form $(L,\,x_p(i,\gamma))$, where $L$ equals the
+leftmost admissible boundary:
+\[
+L
+=
+\begin{cases}
+\max\{x_{-p}(i,\gamma),\,x_{-p}(j,\gamma)\}, & \text{among those that exist},\\
+-\infty, & \text{if neither }x_{-p}(i,\gamma)\text{ nor }x_{-p}(j,\gamma)\text{ exists}.
+\end{cases}
+\]
+
+\smallskip
+\noindent\emph{Sign at the right endpoint.}
+From the definition of $x_p(\cdot,\gamma)$,
+\[
+g(x_p(i,\gamma),i)=-p.
+\]
+Using \eqref{eq:xp-order-hneg}, one has $x_p(i,\gamma)<x_p(j,\gamma)$ and, as noted in the
+admissibility paragraph, $g(x,j)<-p$ for all $x<x_p(j,\gamma)$.
+Therefore
+\begin{equation}\label{eq:right-sign-hneg-sji}
+H\bigl(x_p(i,\gamma)\bigr)=g(x_p(i,\gamma),i)-g(x_p(i,\gamma),j)>0.
+\end{equation}
+
+\smallskip
+We now analyze the sign at the left boundary $L$ (finite or at $-\infty$) by drift cases.
+
+\smallskip
+\noindent\emph{Case (A): $u(i)>u(j)>0$.}
+For $h<0$ and $u(k)>0$, $x_{-p}(k,\gamma)$ exists if and only if $c(k)>0$.
+Accordingly, three subcases arise.
+
+\emph{Subcase (A1): $c(i)>0$ and $c(j)>0$.}
+Then both $x_{-p}(i,\gamma)$ and $x_{-p}(j,\gamma)$ exist and the admissible interval is
+\[
+\bigl(\max\{x_{-p}(i,\gamma),\,x_{-p}(j,\gamma)\},\,x_p(i,\gamma)\bigr).
+\]
+At the left boundary:
+\begin{itemize}
+\item If $x_{-p}(j,\gamma)>x_{-p}(i,\gamma)$, then at $x=x_{-p}(j,\gamma)$,
+\[
+g(x,j)=-p,\qquad g(x,i)<-p,
+\]
+so $H(x)<0$. Combined with \eqref{eq:right-sign-hneg-sji}, a sign change occurs and $s[j,i]$ exists.
+\item If $x_{-p}(j,\gamma)\le x_{-p}(i,\gamma)$, then at $x=x_{-p}(i,\gamma)$,
+\[
+g(x,i)=-p,\qquad g(x,j)\ge -p
+\]
+(here $x_{-p}(i,\gamma)$ lies to the right of $x_{-p}(j,\gamma)$ but still to the left of $x_p(j,\gamma)$),
+so $H(x)\ge 0$ and no sign change occurs. Thus $s[j,i]$ does not exist.
+\end{itemize}
+
+\emph{Subcase (A2): $c(j)>0\ge c(i)$.}
+Now $x_{-p}(j,\gamma)$ exists and $x_{-p}(i,\gamma)$ does not, so the admissible interval is
+\[
+\bigl(x_{-p}(j,\gamma),\,x_p(i,\gamma)\bigr).
+\]
+At $x=x_{-p}(j,\gamma)$ one has $g(x,j)=-p$ and $g(x,i)<-p$, hence $H(x)<0$.
+Together with \eqref{eq:right-sign-hneg-sji}, this yields a sign change and $s[j,i]$ exists.
+
+\emph{Subcase (A3): $0\ge c(i)$ and $0\ge c(j)$.}
+Neither $x_{-p}(i,\gamma)$ nor $x_{-p}(j,\gamma)$ exists and the admissible interval is
+$(-\infty,\,x_p(i,\gamma))$.
+As $x\to-\infty$, with $u(i)>u(j)>0$,
+\[
+e^{-\frac{2u(i)}{\sigma^2}x}\to+\infty,\qquad
+e^{-\frac{2u(j)}{\sigma^2}x}\to+\infty,
+\]
+and since $\frac{2u(i)}{\sigma^2}>\frac{2u(j)}{\sigma^2}$ the $i$–mode exponential dominates.
+Because $c(i)\le 0$, one has
+\[
+c(i)e^{-\frac{2u(i)}{\sigma^2}x}\longrightarrow -\infty,
+\]
+while all remaining terms in $H(x)$ grow at most linearly in $x$.
+Therefore $\lim_{x\to-\infty}H(x)=-\infty$ and, combined with \eqref{eq:right-sign-hneg-sji},
+a sign change occurs; hence $s[j,i]$ exists.
+
+\smallskip
+\noindent\emph{Case (B): $u(i)>0>u(j)$.}
+For $h<0$, $x_{-p}(j,\gamma)$ always exists (no condition on $c(j)$), while
+$x_{-p}(i,\gamma)$ exists if and only if $c(i)>0$.
+
+\emph{Subcase (B1): $c(i)>0$.}
+Both $x_{-p}(i,\gamma)$ and $x_{-p}(j,\gamma)$ exist and the admissible interval is
+$\bigl(\max\{x_{-p}(i,\gamma),\,x_{-p}(j,\gamma)\},\,x_p(i,\gamma)\bigr)$.
+Exactly the same endpoint comparison as in Subcase (A1) shows that $s[j,i]$ exists if and only if
+\[
+x_{-p}(j,\gamma)>x_{-p}(i,\gamma).
+\]
+
+\emph{Subcase (B2): $c(i)\le 0$.}
+
+Here $x_{-p}(i,\gamma)$ does not exist, and the admissible interval is
+$\bigl(x_{-p}(j,\gamma),\,x_p(i,\gamma)\bigr)$.
+At $x=x_{-p}(j,\gamma)$ one has $g(x,j)=-p$ and $g(x,i)<-p$, so $H(x)<0$.
+Together with \eqref{eq:right-sign-hneg-sji}, a sign change occurs and $s[j,i]$ exists.
+
+\smallskip
+\noindent\emph{Case (C): $0>u(i)>u(j)$.}
+For $h<0$ and $u(k)<0$, both $x_{-p}(i,\gamma)$ and $x_{-p}(j,\gamma)$ always exist, and the
+admissible interval is $\bigl(\max\{x_{-p}(i,\gamma),\,x_{-p}(j,\gamma)\},\,x_p(i,\gamma)\bigr)$.
+The same endpoint comparison as in Subcase (A1) shows that
+\[
+s[j,i]\ \text{exists if and only if}\quad x_{-p}(j,\gamma)>x_{-p}(i,\gamma).
+\]
+
+\smallskip
+In all three drift cases the claimed conditions are necessary and sufficient for a sign change of $H$
+on the admissible interval, and every such zero is admissible. This completes the proof.
+\end{proof}
+
+\begin{lemma}[Interlacing of crossings]\label{lem:interlacing-strict}
+Let $a>b>c$. Suppose the three crossings $s[a,b]$, $s[a,c]$, and $s[b,c]$ exist.
+Then either $s[a,c]$ lies strictly between $s[a,b]$ and $s[b,c]$, or the three
+crossings coincide; that is,
+\[
+\min\{s[a,b],\,s[b,c]\}\;<\;s[a,c]\;<\;\max\{s[a,b],\,s[b,c]\},
+\]
+or
+\[
+s[a,b]\;=\;s[a,c]\;=\;s[b,c].
+\]
+\end{lemma}
+\begin{proof}
+We argue the case when $s[b,c] > s[a,c]$ in detail. The case when $s[b,c] < s[a,c]$ is analogous. 
+
+Define $x^* = s[a,c]$. By the contrapositive of Lemma~1, the existence of
+$s[a,b], s[a,c], s[b,c]$ implies $x_p[a,\gamma] < x_p[b,\gamma] < x_p[c,\gamma]$. Hence
+$x^* \in (x_p[c,\gamma],\, s[b,c])$ and, in particular, $x^* > x_p[c,\gamma]$.
+
+At $x = s[b,c]$ we have $g(s[b,c],b) = g(s[b,c],c)$, and the ODE identity (4) gives
+\[
+g^\prime(s[b,c],b) - g^\prime(s[b,c],c)\big)
+= \frac{2}{\sigma^2}\,\big(u[c]-u[b]\big)\,\big(g(s[b,c],b)+p\big).
+\]
+Since $b>c$ implies $u[c]-u[b] < 0$ and, by the placement of $s[b,c]$ on the
+descending side, $g(s[b,c],b)+p>0$, the derivative above is strictly negative.
+Therefore $s[b,c]$ is a simple zero of $g(x,b)-g(x,c)$ and, for all
+sufficiently small $\varepsilon>0$,
+\[
+g\big(s[b,c]-\varepsilon,\,b\big) - g\big(s[b,c]-\varepsilon,\,c\big) \;>\; 0.
+\]
+
+By the definition of $s[b,c]$,  $g(x,b)-g(x,c)>0$ for all 
+$x\in\big(x_p[c,\gamma],\, s[b,c]\big)$ and, in particular,
+\[
+g(x^*,b) - g(x^*,c) \;>\; 0.
+\]
+But $x^*=s[a,c]$ implies $g(x^*,a)=g(x^*,c)$, hence
+\[
+g(x^*,a) - g(x^*,b) \;=\; g(x^*,c) - g(x^*,b) \;<\; 0.
+\]
+We now compare $x^*$ with $s[a,b]$. At $x=s[a,b]$ we have
+$g(s[a,b],a)=g(s[a,b],b)$, and the ODE identity~(4) yields
+\[
+g^\prime(s[a,b],a)-g^\prime(s[a,b],b)\big)
+= \frac{2}{\sigma^2}\,\big(u[b]-u[a]\big)\,\big(g(s[a,b],a)+p\big).
+\]
+Since $a>b$ implies $u[b]-u[a]<0$ and, by the placement of $s[a,b]$ on the
+ascending side, $g(s[a,b],a)+p<0$, the derivative above is strictly positive.
+Consequently, $s[a,b]$ is a simple zero of $g(x,a)-g(x,b)$ and
+\[
+g(x,a)-g(x,b) \;>\; 0
+\quad\text{for all } x\in\big(x_p[a,\gamma],\,s[a,b]\big).
+\]
+
+On the other hand, we have already shown that
+$g(x^*,a)-g(x^*,b)<0$. Since $x^*>x_p[c,\gamma]>x_p[a,\gamma]$, it follows
+that $x^*$ cannot lie in the interval $\big(x_p[a,\gamma],\,s[a,b]\big)$, and hence
+\[
+x^* \;>\; s[a,b].
+\]
+Combining this inequality with the case assumption $x^*<s[b,c]$, we conclude
+\[
+s[a,b] \;<\; s[a,c] \;<\; s[b,c].
+\]
+\end{proof}
+
+\begin{lemma}[Orientation switch at $\gamma^*$]\label{lem:gamma-star-orientation}
+Let $a>b>c$. Suppose that, for $\gamma$ in an open interval $I$, the three
+descending crossings $s[a,b]$, $s[a,c]$ and $s[b,c]$
+exist.
+Assume furthermore that there exists $\gamma^*\in I$ such that
+\[
+s[a,b]=s[a,c]=s[b,c].
+\]
+
+Then the following hold.
+
+\begin{enumerate}
+\item[\textnormal{(i)}]
+The value $\gamma^*$ is unique.
+
+\item[\textnormal{(ii)}]
+For all $\gamma \in I$, the orientation of the triple
+$\{s[a,b],s[a,c],s[b,c]\}$ is strict and satisfies
+\[
+\begin{cases}
+s[b,c]<s[a,c]<s[a,b],
+& \text{if } u(a)u(b)u(c)>0 \text{ and } \gamma<\gamma^*,\\[4pt]
+s[a,b]<s[a,c]<s[b,c],
+& \text{if } u(a)u(b)u(c)<0 \text{ and } \gamma<\gamma^*,
+\end{cases}
+\]
+with the strict ordering of the three points reversed for $\gamma>\gamma^*$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Define $H_{i,j}(x,\gamma)=g(x,i)-g(x,j)$.
+Since each crossing $s[i,j]$ is a simple zero of $H_{i,j}(\cdot,\gamma)$,
+the implicit function theorem implies that $s[i,j]$ is $C^1$ in $\gamma$
+and satisfies
+\[
+s'[i,j](\gamma)
+=
+-\frac{H^{(0,1)}_{i,j}(s[i,j],\gamma)}
+       {H^{(1,0)}_{i,j}(s[i,j],\gamma)}.
+\]
+
+Now,
+\[
+H^{(0,1)}_{i,j}(s[i,j],\gamma)=\frac{1}{u(i)}-\frac{1}{u(j)}.
+\]
+and by \eqref{eq:ODEidentity} 
+\[
+H^{(1,0)}_{i,j}(s[i,j])
+=
+g_x(s[i,j],i)-g_x(s[i,j],j)
+=
+\frac{2}{\sigma^2}\,(u(j)-u(i))\,\bigl(g(s[i,j],i)+p\bigr),
+\]
+which is strictly negative because $i>j$ implies $u(i)>u(j)$ and
+$g(s[i,j],i)+p>0$ for descending crossings.
+
+Hence
+\[
+s'[i,j]=\partial_\gamma s[i,j]
+=
+-\frac{\sigma^2}{2}\,
+\frac{1}{u(i)u(j)\,\bigl(g(s[i,j],i)+p\bigr)}.
+\]
+
+Now fix $\gamma=\gamma^*$.
+By assumption,
+\[
+s[a,b]=s[a,c]=s[b,c]=:x^*,
+\]
+and therefore
+\[
+g(s[i,j],i)+p=g(x^*,i)+p = z > 0
+\]
+is the same positive quantity for all three pairs.
+
+Consequently,
+\[
+s'[a,c]-s'[b,c]
+=
+-\frac{\sigma^2}{2z}
+\left(\frac{1}{u(a)u(c)}-\frac{1}{u(b)u(c)}\right).
+\]
+Rewriting,
+\[
+s'[a,c]-s'[b,c]
+=
+-\frac{\sigma^2}{2z}
+\cdot \frac{u(b)-u(a)}{u(a)u(b)u(c)}.
+\]
+Since $a>b$ implies $u(a)-u(b)>0$ and $z>0$, we obtain
+\[
+\operatorname{sign}\bigl(s'[a,c]-s'[b,c]\bigr)
+=
+\operatorname{sign}\bigl(u(a)u(b)u(c)\bigr).
+\]
+
+This derivative determines
+the strict ordering of $s[a,c]$ and $s[b,c]$ on either side
+of $\gamma^*$.
+By the strict interlacing lemma, no partial equality can occur; therefore
+the entire triple must satisfy one of the two strict orientations stated
+in part~(ii).
+
+To prove uniqueness, suppose to the contrary that there exist two distinct
+values $\gamma_1<\gamma_2$ in $I$ such that
+$s[a,c]=s[b,c]=s[a,b]$,
+and that no other such equality holds in $(\gamma_1,\gamma_2)$.
+Define $\phi(\gamma)=s[a,c]-s[b,c]$.
+
+By the strict interlacing lemma, $\phi$ does not change sign on
+$(\gamma_1,\gamma_2)$.
+Moreover, at each endpoint of the interval we have
+\[
+\operatorname{sign}\bigl(\phi'(\gamma)\bigr)
+=
+\operatorname{sign}\bigl(u(a)u(b)u(c)\bigr)\neq 0,
+\]
+so $\phi'(\gamma_1)$ and $\phi'(\gamma_2)$ have the same nonzero sign.
+This is impossible for a $C^1$ function that vanishes at $\gamma_1$ and
+$\gamma_2$ with no intermediate zero.
+Hence such $\gamma_1$ and $\gamma_2$ cannot both exist, and $\gamma^*$ is unique.
+
+This completes the proof.
+\end{proof}
+
+\begin{remark}[Locating $\gamma^*$ by orientation]
+Let $\phi(\gamma)=s[a,c]-s[b,c]$.
+By Lemma~\ref{lem:gamma-star-orientation}, $\phi$ is continuous on $I$ and has
+at most one zero.
+Moreover, whenever $\phi(\gamma)\neq 0$, the strict orientation of the triple
+$\{s[a,b],s[a,c],s[b,c]\}$ determines the sign of $\phi(\gamma)$. In particular, 
+\[
+\phi(\gamma)>0 \iff s[b,c]<s[a,c]<s[a,b],
+\qquad
+\phi(\gamma)<0 \iff s[a,b]<s[a,c]<s[b,c].
+\]
+and, by Lemma~\ref{lem:gamma-star-orientation}(ii),
+\[
+\operatorname{sign}\phi(\gamma)
+=
+\operatorname{sign}\!\bigl(u(a)u(b)u(c)\bigr)
+\quad\text{for }\gamma<\gamma^*,
+\]
+with the opposite sign holding for $\gamma>\gamma^*$.
+\end{remark}
+
+\paragraph{Computing the Average Cost}
+The Complementary Slackness Conditions require that the scalar $\gamma$ together with functions $\delta[\cdot,i]:[0,\Theta]\to {\mathbb R}$ for $i \in {\mathcal M}$ and scalars $\{k[i]: i \in {\mathcal M}\}$ satisfy \ref{lb:C1} -- \ref{lb:Changeover} in order to ensure $\gamma$  is a lower bound. If we drop these conditions and only require \ref{cs:ODE} -- \ref{cs:itaui=}, the Complementary Slackness conditions ensure that $\gamma$ is the average cost of the policy. 
+\begin{itemize}
+\item \ref{cs:ODE} implies $\delta[x,i]=g[x,i]$ for $x\in[s_i,S_i]$ 
+\item \ref{cs:-Uat0} implies $g[0,i]=-U$ if $\beta[i] = i$, 
+\item \ref{cs:MatTheta} imples $g[\Theta,i] = M$ if $\tau[i] = i$,
+\item \ref{cs:ibetai=} implies 
+\[ k[i] -k[\beta[i]] + \Delta[s_i,i]-\Delta[s_{\beta[i]},\beta[i]]+\int_{s_{\beta[i]}}^{s_i}g[x,\beta[i]]\,dx = K[i,\beta[i]]\]
+\item \ref{cs:itaui=} implies
+\[ k[i] -k[\tau[i]] + \Delta[s_i,i]+\int_{s_i}^{S_i}g[x,i]\,dx-\Delta[s_{\tau[i]},\tau[i]] - \int_{s_{\tau[i]}}^{S_i}g[x,\tau[i]]\,dx = K[i,\tau[i]]\]
+\end{itemize}
+where $\Delta[s,i] = \int_0^{s}\delta[x,i]\,dx$. Letting $\kappa[i] = k[i] + \Delta[s_i,i]$ we have the $2n+1$ constraint:
+\begin{eqnarray*}
+& &\begin{cases} g[0,i] =-U & \beta[i]=i \\
+                     \kappa[i] -\kappa[\beta[i]] +\int_{s_{\beta[i]}}^{s_i}g[x,\beta[i]]\,dx = K[i,\beta[i]] & \beta[i] > i\end{cases} \\
+& & \begin{cases} g[\Theta,i] = M & \tau[i] =i\\
+                     \kappa[i] -\kappa[\tau[i]] +\int_{s_i}^{S_i}g[x,i]\,dx- \int_{s_{\tau[i]}}^{S_i}g[x,\tau[i]]\,dx = K[i,\tau[i]] & \tau[i]<i\end{cases} \\
+& & \kappa[i] = 0 
+\end{eqnarray*}
+The solution to this system yields the average cost $\gamma$. Thus we have that if, for each recurrent mode $i$,
+\begin{eqnarray}
+\delta[x,i] & =&  g[x,i]\text{ for }x\in[s_i,S_i] \label{ac:native} \\
+g[0,i] & = & -U \text{ if } \beta[i] = i\label{ac:lb}\\
+g[\Theta,i] & = & M \text{ if }\tau[i] = i\label{ac:ub}\\
+ K[i,\beta[i]]  & = & k[i] - k[\beta[i]] +\int_0^{s_i}\left(\delta[x,i]-\delta[x,\beta[i]]\right)\,dx \text{ if } \beta[i] > i\label{ac:beta}\\
+K[i,\tau[i]] & = &  k[i] -k[\tau[i]] +\int_0^{S_i}\left(\delta[x,i]-\delta[x,\tau[i]]\right)\,dx\text{ if } \tau[i] <i \label{ac:tau}
+\end{eqnarray}
+then $\gamma$ is the average cost of the policy $\Phi$. Note \eqref{ac:native} is critical here. It requires that $\delta[x,i] = g[x,i]$ on an interval that contains $[s_i,S_i]$. Further, \eqref{ac:beta} requires that $s_i = s[i,\beta[i]]$ for each recurrent mode $i$ with $\beta[i] > i$ and \eqref{ac:tau} requires that $S_i = s[i,\tau[i]]$ for each recurrent mode $i$ with $\tau[i] < i$.
+
+The average cost of the single mode policy, which relies exclusively on mode $i$, is 
+\begin{equation} pu[i] + h\left(\frac{\Theta}{1-e^{-\frac{2u[i]}{\sigma^2}\Theta}}-\frac{\sigma^2}{2u[i]}\right) + U\frac{u[i]}{e^{\frac{2u[i]}{\sigma^2}\Theta}-1} + M \frac{u[i]}{1-e^{-\frac{2u[i]}{\sigma^2}\Theta}}\label{eq:singlemodeac}\end{equation}
+
+\paragraph{A First Step}
+We address the question: Given a scalar $\gamma$ can we construct functions $\delta[\cdot,i]$ for $i\in {\mathcal M}$, which together with $\gamma$ admit constants $k$ so as to satisfy the conditions of the Lower Bound Theorem. We simplify this question by restricting attention to the class of functions $\delta$ that are convex combinations smooth pastings of the functions $\{g[\cdot,i]: i \in {\mathcal M}\}$ for  fixed values $\{c[i]:i\in {\mathcal M}\}$. We impose conditions on those smooth pastings to ensure $\delta$ satisfies the ODE Inequality \eqref{lb:ODEIneq} of the Lower Bound Theorem.
+
+
+       
+
+\paragraph{Master problem (EPSP).}
+For each mode $i$, consider convex combinations of pasted functions $\delta(\cdot,i,\rho)$ over paths
+$\rho\in \mathcal{P}[i]$:
+\[
+\sum_{\rho\in\mathcal{P}[i]}\lambda[i,\rho]=1\quad(\lambda[i,\rho]\ge 0),\qquad k[1]=0.
+\]
+For each ordered pair $(i,j)$ let $Z[i,j]\subset[0,\Theta]$ contain an argmax of
+\[
+D_{ij}(s;\lambda)
+=\int_0^s\!\left(\sum_{\rho\in \mathcal{P}[i]}\lambda[i,\rho]\delta(x,i,\rho)-
+\sum_{\rho\in \mathcal{P}[j]}\lambda[j,\rho]\delta(x,j,\rho)\right)dx.
+\]
+The constraints are
+\[
+k[i]-k[j]+\max_{s\in Z[i,j]}D_{ij}(s;\lambda)\;\le\;K[i,j]+\epsilon,\qquad \epsilon\ge 0.     
+\]
+The objective is to minimize $\epsilon \ge 0$. 
+
+We propose to exploit the Master Problem using Column Generation: Namely, solve the problem over (small) subsets $P[i] \subset {\mathcal P}[i]$ and develop a mechanism for identifying an attractive $\rho \in {\mathcal P}[i]\setminus P[i]$ and adding it to $P[i]$ or proving no such $\rho$ exists. 
+\paragraph{Dual.}
+For given subsets $\{P[i]: i\in {\mathcal M}\}$ the variables are $\{y[i,j]\ge 0: i \not=j \in {\mathcal M}\}$ and $\{\alpha[i]: i \in {\mathcal M}\}$.
+\begin{align*}
+\max\;&\sum_{i=1}^n \alpha[i]-\sum_{i\neq j}y[i,j]K[i,j]\\
+\text{s.t.}\;&\sum_{i\neq j}y[i,j]\le 1,\\
+&\sum_{j\neq i}y[j,i]-\sum_{j\neq i}y[i,j]=0\quad(\forall i),\\
+&\alpha[i]-\sum_{j\neq i}y[i,j]\!\int_0^{p[i,j]}\!\delta(x,i,\rho)\,dx
++\sum_{j\neq i}y[j,i]\!\int_0^{p[j,i]}\!\delta(x,i,\rho)\,dx\le 0\quad(\forall i,\rho\in P[i]),\\
+&\text{where } p[i,j]\in\arg\max_{s\in Z[i,j]} D_{ij}(s;\lambda).                                
+\end{align*}
+
+\subsection{Valid paths, groups, and pasting}
+
+\paragraph{Groups of Crossings.}
+For each mode $m$, order the the pairs $\{a,b\}$ with $m\in\{a,b\}$ by their abscissae $s[a,b]$ and  group pairs
+that share the same abscissa into buckets $G_m^1,G_m^2,\dots$ (each $G_m^k$ is a set of pairs with equal
+$s$-value, and the groups are strictly ordered by $s$). An \emph{ascending pair} $(i,j)$ has $i<j$
+(so $s[i,j]<x_p[j,\gamma]$), and a \emph{descending pair} $(j,i)$ has  $j>i$
+(so $s[j,i]>x_p[i,\gamma]$).    Note that we use $(i,j)$ to denote the ordered pair and $\{i,j\}$ to denote the (unordered) set.                                                                         
+
+\paragraph{Valid path for mode $m$.}
+A sequence $\rho=(\rho_1,\dots,\rho_r)$ is valid if:
+\begin{enumerate}
+\item $\rho_{j^\ast}=m$ for some index $j^\ast$;
+\item $\rho_j>m$ for $j<j^\ast$ and $\rho_j<m$ for $j>j^\ast$; Note that this does not impose and order on $\{\rho_j: j <j^*\}$ or on $\{\rho_j: j > j^*\}$. It only requires that the former consists of modes greater than $m$ and the latter consists of modes smaller than $m$.
+\item $g(0,\rho_1)=-U$ and $g(\Theta,\rho_r)=M$ (boundary conditions); and
+\item we \emph{paste} by switching only at designated crossings. Formally,
+\[
+\delta(x,m,\rho)=g(x,\rho_j)\quad\text{for } a_j\le x\le b_j,
+\]
+where $0=a_1<b_1=a_2<b_2=\cdots=b_{r-1}=a_r<b_r=\Theta$ such that each switch
+$x=b_j=a_{j+1}$ equals the appropriate crossing $s[\rho_j,\rho_{j+1}]$ or $s[\rho_{j+1},\rho_j]$,
+ensuring continuity and forward motion in the ordered groups.
+\end{enumerate}
+With $\rho_{j^\ast}=m$ and the stipulated
+ordering of modes around $m$, the pasted function crosses from $\delta(x,m,\rho)<-p$ to $\delta(x,m,\rho)>-p$ exactly once and does so using mode $m$
+so $\delta(x_p[m],m,\rho)=-p$. Finally, to see that the pasted function $\delta(\cdot,m,\rho)$ must satisfy the ODE inequality \eqref{lb:ODEIneq} observe that
+%\[
+%\frac{\sigma^2}{2}\,\partial_x \delta(x,m,\rho) + u[m]\big(\delta(x,m,\rho)+p\big) + h\,x \;\ge\; \gamma
+%\quad \text{for all } x \text{ where } \partial_x\delta \text{ is defined.}
+%\]
+from the ODE \eqref{eq:ODE} we have
+\[
+\frac{\sigma^2}{2}\, g^\prime(x,j) + u[m]\big(g(x,j)+p\big) + h\,x - \gamma
+= (u[m]-u[j])\big(g(x,j)+p\big).
+\]
+Thus, the inequality \eqref{lb:ODEIneq} holds on a segment following mode $j$ if
+\[
+(u[m]-u[j])\big(g(x,j)+p\big)\ge 0.
+\]
+
+The validity conditions for $\rho$ ensure this sign condition:
+\begin{itemize}
+\item For indices $j<j^\ast$, $\rho_j>m$. On these segments $u[\rho_j]>u[m]$, so $u[m]-u[\rho_j]<0$. As these modes are restricted to ascending pairs, $g(x,j)+p<0$ on $[a_j,b_j]$. The product is nonnegative.
+\item For indices $j>j^\ast$, $\rho_j<m$. On these segments $u[\rho_j]<u[m]$, so $u[m]-u[\rho_j]>0$. As these modes are restricted to descending pairs, $g(x,j)+p>0$ on $[a_j,b_j]$. Again, the product is nonnegative.
+\end{itemize}
+
+Therefore, every pasted segment satisfies the ODE inequality for mode $m$, and the entire function $\delta(\cdot,m,\rho)$ satisfies the ODE  Inequality \eqref{lb:ODEIneq}.     
+
+\subsection{Ordered path graph and ``following''}
+ In this section we define the ``ordered path graph'' ${\mathcal G}[m]$ for a mode $m$. 
+
+\paragraph{Vertices and edges.}
+Vertices are $o$, $d$, and the crossing pairs $(i,j)$, where $s[i,j]$ exists. For each mode $c$ we connect groups
+in $s$-order:
+- If $c>m$, connect each pair in $G_c^k$ to each pair in $G_c^{k+1}$ \emph{within the ascending side}.
+- If $c<m$, connect each pair in $G_c^k$ to each pair in $G_c^{k+1}$ \emph{within the descending side}.
+- If $c=m$, connect all adjacent groups for $m$ (including those that cross from the ascending side to the descending side).
+Additionally, add origin edges $o\to (i,j)$ for each ordered pair $(i,j)$ in the first ascending group with $s > 0$ of each $c\ge m$ with $g(0,c)=-U$,
+and destination edges $(i,j)\to d$ for each ordered pair $(i,j)$ in the last descending group with $s <\Theta$ of each $c\le m$ with $g(\Theta,c)=M$.                                                           
+
+\paragraph{Following a mode on an edge.}
+Every internal edge $u\to v$ (i.e., not incident to $o$ or $d$) is from an ordered pair $(i,j)$ to an ordered pair $(a,b)$
+with a unique common mode $c\in\{i,j\}\cap\{a,b\}$. We say the edge \emph{follows} $c$ because traversing
+$u\to v$ corresponds to defining $\delta(x, m,\rho) =g(x,c)$  for $x \in [s[i,j],\,s[a,b]]$.                     
+
+\subsection{Edge weights and connection to the dual}
+
+\paragraph{Role of edge weights.}
+Fix the  mode $m$. In the dual, each path $\rho\in P[m]$ must satisfy
+\[
+\alpha[m]-\sum_{j\neq m}y[m,j]\!\int_0^{p[m,j]}\!\delta(x,m,\rho)\,dx
++\sum_{j\neq m}y[j,m]\!\int_0^{p[j,m]}\!\delta(x,m,\rho)\,dx\;\le\;0.
+\]
+Thus, to price columns for mode $m$, we seek a path whose contribution
+\[
+L_m(\rho)=\sum_{j\neq m}y[m,j]\!\int_0^{p[m,j]}\!\delta(x,m,\rho)\,dx
+-\sum_{j\neq m}y[j,m]\!\int_0^{p[j,m]}\!\delta(x,m,\rho)\,dx
+\]
+is as small as possible; $\rho$ is \emph{attractive} if $L_m(\rho)<\alpha[m]$.
+
+\paragraph{Constructing edge weights.}
+Consider the ordered path graph $G[m]$ for mode $m$. 
+When constructing the edge weights for mode $m$, only the dual multipliers involving $m$ contribute to $L_m[\rho]$. Consider an edge $u\to v$ in $G[m]$. The weight on the edge $u\to v$ is
+\begin{align}
+w(u\!\to\!v;c)
+&=\;\sum_{j\neq m} y[m,j]\Big(G(\min\{p[m,j],s(v)\},c)-G(s(u),c)\Big)\notag\\[-0.25em]
+&\quad-\;\sum_{j\neq m} y[j,m]\Big(G(\min\{p[j,m],s(v)\},c)-G(s(u),c)\Big),
+\label{eq:edge-weight}
+\end{align}
+where $c$ is the common mode of the two endpoints, i.e., the edge ``follows'' mode $c$ from $u$ to $v$,  $G(\cdot,c)$ is an antiderivative of $g(\cdot,c)$ and $s(u)<s(v)$ are the crossing abscissae
+of the edge endpoints. Origin and destination edges use the same truncation with $s(o)=0$ or
+$s(d)=\Theta$ and follow the mode $c\in v$ with $g[0,c] = -U$, $c \in u$ with $g[\Theta,c] = M$, respectively. Note that if $v =(a,b)$ is an ascending pair and $g[0,a] = g[0,b] = -U$ then $s[a,b] = 0$ and there is no edge $o\to v$ in $G[m]$. Similarly, if $u =(a,b)$ is a descending pair and $g[\Theta,a] = g[\Theta,b] = M$ then $s[a,b] = \Theta$ and there is no edge $u\to d$ in $G[m]$. 
+\paragraph{Connection to the dual.}
+Summing \eqref{eq:edge-weight} along an $o\to d$ path telescopes in $s$, because each edge adds
+the incremental integral of $g(\cdot,c)$ over its interval, truncated at the tight points
+$p[m,j]$ or $p[j,m]$. The total path length equals $L_m(\rho)$, the dual contribution of $\rho$.
+Thus, finding a shortest path in this graph (with weights defined above) identifies a valid
+$\rho\in P[m]$ with minimal reduced cost. If the shortest path length $L_m(\rho)<\alpha[m]$, then
+$\rho$ is attractive and should enter the master problem.                                                                  
+
+\subsection{Recovering $\rho$ from a path}
+Given an internal vertex sequence $\{(i_1,j_1),\dots,(i_q,j_q)\}$ along a shortest $o\to d$ path, the
+\emph{followed} mode on each edge is the unique common element of consecutive keys; record these to obtain
+$\rho=(\rho_1,\dots,\rho_r)$, with the unique pivot at the edge that crosses from the ascending side (modes
+$>m$) to the descending side (modes $<m$). The resulting $\rho$ satisfies the boundary conditions, pastes at
+designated crossings, and enforces $\delta(x_p[m],m,\rho)=-p$ and the ODE inequality for mode $m$.  
+
+\paragraph{Lower Bounds on $\epsilon$}
+The simplest lower bound on the optimal value of the EPSP is $\epsilon \ge 0$. A  feasible solution $(\epsilon,k,\lambda)$ with $\epsilon = 0$ is clearly an optimal solution and the functions $\delta[\cdot,i]$ for $i\in {\mathcal M}$ satisfy the conditions of the Lower Bound Theorem and prove $\gamma$ is indeed a lower bound on the average cost of any policy. 
+
+A feasible solution $(\epsilon,k,\delta)$ with $\epsilon > 0$ is an optimal solution if there is recurrent policy $\Phi$ (i.e., all modes are recurrent in $\Phi$) on a subset ${\mathcal R}\subseteq {\mathcal M}$ of modes such that $|{\mathcal R}| > 1$ and $\delta[\cdot,i] = \sum_{\rho\in P[i]}\lambda[i,\rho]\delta[\cdot,i,\rho]$ satisfies \eqref{ac:native} -- \eqref{ac:tau} for each mode $i\in {\mathcal R}$. To see this, observe that these conditions ensure $\gamma$ is the average cost of the policy $\Phi$ under the changeover costs $K_\epsilon = \{K[i,j]+\epsilon: i\not=j\in {\mathcal M}\}$ and the fact that $\Phi$ has at least two recurrent modes ensures that reducing $\epsilon$ reduces the average cost of $\Phi$, precluding $\gamma$ from being a lower bound. 
+
+\paragraph{A Special Case}
+We consider the special case in which $i^* \in {\mathcal M}$ is a mode with lowest single-mode average cost \eqref{eq:singlemodeac}. Let $\gamma$ be this average cost and define
+\[
+c[i]= \begin{cases} p - U - \frac{h\sigma^2}{2u[i]^2} - \frac{\gamma}{u[i]} & i \ge i^*\\
+                            e^{\frac{2u[i]}{\sigma^2}\Theta}\left(p+M- \frac{h\sigma^2}{2u[i]^2} - \frac{\gamma}{u[i]}+\frac{h\Theta}{u[i]}\right)& i \le i^*\end{cases}
+\]
+so that $g[0,i] = -U$ for $i \ge i^*$ and $g[\Theta,i] = M$ for $i\le i^*$. Note the two conditions $g[0,i^*] =-U$ and $g[\Theta,i^*] = M$ define $\gamma$.
+
+We conjecture that, in this case, the EPSP problem is equivalent to 
+\begin{eqnarray*}
+\min \epsilon & &\\
+\text{s.t. } \epsilon &\ge & 0\\
+AC(\Phi,\epsilon) & \ge & \gamma \text{ for each policy } \Phi \in \Psi
+\end{eqnarray*}
+where $AC(\Phi, \epsilon)$ is the average cost of the policy $\Phi$ under the changeover costs $K_\epsilon$ and $\Psi$ is the set of all recurrent policies on a subset of ${\mathcal M}$.  
+
+We begin exploring the conjecture by considering the special case in which each $P[i]$ has $|P[i]| = 1$. In that case, an optimal basis corresponding to a basic optimal solution $(\epsilon^*, k^*, \lambda^*)$ for the EPSP consists of an in-Arborescence $T$ plus a distinguished edge $e^*$ with tail at the root of $T$, so that every mode $i$ has a unique out-going edge in $T\cup\{e^*\}$ (which we write as $T+e^*$) anrd $T+e^*$ contains a unique directed cycle $C^*$. Note that in this special case, the fact that $|P[i]| = 1$ for each mode $i$ fixes the value of $\lambda^*$ and the complementary dual solution is given by 
+\begin{eqnarray*}
+y[i,j] & =& \begin{cases} \frac{1}{|C^*|} & i\to j \in C^*\\0 & \textrm{Otherwise}\end{cases}\\
+\alpha[i] & = & \begin{cases}\frac{1}{|C^*|}\int_{p_{in}[i]}^{p_{out}[i]}\delta[x,i]\,dx & i \in C^*\\0 & \textrm{Otherwise}\end{cases},
+\end{eqnarray*}
+where $i\to \pi[i] \in T+e^*$ is the unique outgoing edge from mode $i$, $p_{out}[i]=p[i,\pi[i]]$ and $p_{in}[i] = p[\pi^{-1}[i],i]$. Note we use $\delta[\cdot,i]$ in p
+We wish to show that either
+\begin{enumerate}
+\item $\epsilon^* = 0$
+\item $\epsilon^* > 0$ and there is a recurrent policy $\Phi \in \Psi$ defined on a subset ${\mathcal R}$ of modes with $|{\mathcal R}| > 1$ such that $(\epsilon^*, k^*, \lambda^*)$ satisfy \eqref{ac:native} -- \eqref{ac:tau} for each mode $i\in {\mathcal R}$, proving that $\epsilon^*$ is optmal over  ${\mathcal P}[\cdot]$ or 
+\item $\epsilon^* > 0$ and there is a mode $i$ and $\rho \in {\mathcal P}[i]\setminus P[i]$ such that $L_i[\rho] < \alpha[i]$ 
+\end{enumerate}
+where $(\alpha, y)$ is the complementary dual solution. 
+
+Note that if $\epsilon > 0$ and 
+\begin{enumerate}
+\item For each $i\in C^*$ with $i > i^*$, the unique outgoing edge $i\to j\in C^*$ has $j <i$,
+\item For each $i\in C^*$ with $i< i^*$, the unique outgoing edge $i\to j\in C^*$ has $j > i$, 
+\item For each edge $i\to j\in C^*$, $s[i,j] \in \arg\max_{s\in[0,\Theta]}D_{i,j}(s, \lambda^*)$.
+\end{enumerate}
+then we can construct a recurrent  policy $\Phi$ defined on the modes for $C^*$ such that $(\epsilon^*, k^*, \lambda^*)$ satisfy \eqref{ac:native} -- \eqref{ac:tau} for each mode $i\in C^*$. Namely, if $i>i^*$, $\beta[i] = i$ and $\tau[i]=j$, where $j$ is the head of the unique outgoing edge from $i$ in $C^*$.
+
+We must show then that 
+\begin{itemize}
+\item If there is a ``mis-oriented edge'' $a\to b \in C^*$, meaning $b>a >i^*$ or $b<a<i^*$, then there is a mode $i$ and $\rho\in {\mathcal P}[i]\setminus P[i]$ such that $L_i[\rho] < \alpha[i]$, and
+\item If there is a ``mis-represented edge'' $a\to b \in C^*$, meaning $s[a,b]\not\in\arg\max_{s\in [0,\Theta]}D_{a,b}(s,\lambda^*)$  then there is a mode $i$ and $\rho\in {\mathcal P}[i]\setminus P[i]$ such that $L_i[\rho] < \alpha[i]$.
+\end{itemize}
+
+We first consider a ``mis-represented edge'' $a\to b\in C^*$ and argue that there is  an attractive $\rho$ either for mode $a$ or for mode $b$. Let $c\to a\in C^*$ be the unique edge into $a$ in $C^*$. The edge weights
+\begin{eqnarray*}
+w(u\to v, m) & & = \frac{1}{|C^*|}\left(\begin{cases}G(s(v),m)-G(s(u),m) & s(v)\le p[a,b]\\
+                                                                     G(p[a,b],m) - G(s(u),m) & s(u)<p[a,b] < s(v)\\
+                                                                     0 & p[a,b] \le s(u)\end{cases} \right.\\
+& & \quad\quad \quad-
+                                                 \left. \begin{cases}G(s(v),m)-G(s(u),m) & s(v)\le p[c,a]\\
+                                                                     G(p[a,b],m) - G(s(u),m) & s(u)<p[c,a] < s(v)\\
+                                                                     0 & p[c,a] \le s(u)\end{cases}\right)
+ \end{eqnarray*}
+\[
+w[u\to v,m]
+=
+\frac{1}{|C^*|}
+\begin{cases}
+0,
+&  s(v)\le p_{\mathrm{in}}[a],
+\\[10pt]
+G(s(v),m)-G(p_{\mathrm{in}}[a],m),
+&  s(u)<p_{\mathrm{in}}[a]<s(v)\le p_{\mathrm{out}}[a],
+\\[10pt]
+G(p_{\mathrm{out}}[a],m)-G(p_{\mathrm{in}}[a],m),
+& s(u)<p_{\mathrm{in}}[a]<p_{\mathrm{out}}[a]<s(v),
+\\[10pt]
+G(s(v),m)-G(s(u),m),
+&  p_{\mathrm{in}}[a]\le s(u)<s(v)\le p_{\mathrm{out}}[a],
+\\[10pt]
+G(p_{\mathrm{out}}[a],m)-G(s(u),m),
+& p_{\mathrm{in}}[a]\le s(u)<p_{\mathrm{out}}[a]<s(v),
+\\[10pt]
+0,
+& p_{\mathrm{out}}[a]\le s(u).
+\end{cases}
+\]
+
+\subsection{Planarity of the Ordered Path Graph}
+
+In this section we establish that the ordered path graph for a fixed pivot
+mode $m$ admits a combinatorial planar embedding. We begin by observing that the ordered–path graph admits a planar embedding
+in the topological sense: the origin $o$ is placed at $(0,-U)$, the destination $d$ is placed at $(\Theta, M)$, each vertex $v = (i,j)$ is placed at the point
+$(s[i,j], g(s[i,j],i))$ and each
+edge $u\to v$ following mode $c$ is drawn as the Jordan arc
+\[
+\eta_{u\to v} = \{(x, g(x,c)) : x\in[s[u],s[v]]\},
+\]
+which is $x$–monotone and therefore cannot self–intersect.  Distinct edges
+following different modes can meet only at designated crossing abscissae,
+which are precisely the vertices of the graph.  This construction is thus
+a valid \emph{topological planar embedding} of the ordered–path graph by
+$x$–monotone Jordan arcs.
+
+Rather than work with the Jordan curves, we now construct a
+\emph{combinatorial embedding}, or \emph{rotation system}, for the graph.
+For each vertex $v=(i,j)$, the ODE identity
+\[
+g^\prime(s[i,j],i)-g^\prime(s[i,j],j)
+=
+\frac{2}{\sigma^2}(u[j]-u[i])(g(s[i,j],i)+p)
+\]
+determines the sign of the difference in slopes of any two mode--curves
+meeting at $v$.  Since every edge incident to $v$ is drawn locally as a
+graph of the form $x\mapsto g(x,c)$ for its followed mode $c$, the sign of
+this expression determines the vertical ordering of \emph{all} edges
+incident to $v$—both those entering $v$ and those leaving $v$.  By comparing
+these slopes for all modes appearing at $v$, we obtain a well-defined cyclic order of all incident edges.  This cyclic order is the
+rotation system of ${\mathcal G}[m]$ at $v$.
+
+By construction, this rotation system coincides with the one induced by
+the topological embedding above.  It is therefore a \emph{planar rotation
+system} in the sense of Gross–Tucker \cite{gross-tucker} and
+Mohar–Thomassen \cite{mohar-thomassen}.  Consequently, it determines a
+planar embedding of the ordered–path graph without reference to the
+underlying Jordan arcs.
+
+
+\subsection{Characterization of ``No Shorter Path'' When $|P[i]|=1$: Version 2}
+
+Assume that $|P[i]|=1$ for every mode $i$.  In this case the
+complementary dual solution has the simple form
+\[
+y[i,j] 
+=
+\begin{cases}
+\dfrac{1}{|C^*|}, & i\to j \in C^*,\\[4pt]
+0, & \text{otherwise},
+\end{cases}
+\]
+so that for a given mode $a$ the weight of an edge $u\to v$ following mode $m$ is \eqref{eq:edge-weight}
+reduces to
+\begin{eqnarray*}
+w(u\to v; m)
+& =& 
+\frac{1}{|C^*|}
+\Bigl(
+\left(G(\min\{p_{out}[a],s(v)\}, m)-G(s(u),m)\right)\\
+& & \quad\quad -
+\left(G(\min\{p_{in}[a],s(v)\}, m)-G(s(u),m)\right)
+\Bigr)\\
+& = & 
+\int_{s(u)}^{s(v)}\frac{1}{|C^*|}
+\Bigl(
+\mathbf{1}_{\{x\le p_{\mathrm{out}}[a]\}}-\mathbf{1}_{\{x\le p_{\mathrm{in}}[a]\}}\Bigr)g(x,m)\,dx\\
+& = & 
+\frac{1}{|C^*|}\int_{s(u)}^{s(v)}g(x,m)\chi_a(x)\,dx
+\end{eqnarray*}
+where $p_{\mathrm{out}}[a]=p[a,b]$ for the unique edge $a\to b\in C^*$ 
+and $p_{\mathrm{in}}[a]=p[c,a]$ for the unique edge $c\to a\in C^*$ and 
+\[
+\chi_a(x) =\begin{cases} 0 & x\le p_{in}[a]\wedge p_{out}[a]\\
+                     0 & x \ge p_{in}[a]\vee p_{out}[a]\\
+                     1 & p_{in}[a] < x < p_{out}[a]\\
+                   -1 & p_{out}[a] < x <p_{in}[a]\end{cases}.\]
+
+Thus $\chi_a(\cdot)$ is a signed indicator function that is nonzero only 
+between the two tight points $p_{\mathrm{in}}[a]$ and $p_{\mathrm{out}}[a]$, 
+and its sign on that interval is determined by their order.
+
+Let $\rho[a]$ be the unique element of $P[a]$, and let 
+$\pi^*$ be the corresponding $o\to d$ path in ${\mathcal G}[a]$.
+Let
+\[
+x_{\min} = p_{\mathrm{in}}[a]\wedge p_{\mathrm{out}}[a],
+\qquad
+x_{\max} = p_{\mathrm{in}}[a]\vee p_{\mathrm{out}}[a].
+\]
+Since $\chi_a(x)=0$ for $x\notin[x_{\min},x_{\max}]$, the weight of any
+$o\to d$ path depends only on its restriction to the range 
+$[x_{\min},x_{\max}]$.
+Accordingly, decompose $\pi^*$ uniquely as
+\[
+\pi_{o,x_{\min}}
+\;\oplus\;
+\widehat{\pi}_a
+\;\oplus\;
+\pi_{x_{\max},d},
+\]
+where $\widehat{\pi}_a$ is the 
+segment of $\pi^*$  in the range $[x_{\min},x_{\max}]$.
+
+\medskip
+To describe all relevant competitors, form the \emph{zone graph}
+${\mathcal G}[a]\,|_{[x_{\min},x_{\max}]}$ by:
+(i) restricting each edge of ${\mathcal G}[a]$ to its portion whose
+$x$--coordinates lie in $[x_{\min},x_{\max}]$;
+(ii) inserting an \emph{entrance vertex} wherever an edge first crosses
+$x=x_{\min}$, provided that point is reachable from $o$ in 
+${\mathcal G}[a]$; and
+(iii) inserting an \emph{exit vertex} wherever an edge last crosses
+$x=x_{\max}$, provided that point can reach $d$ in ${\mathcal G}[a]$.
+Let ${\mathcal Z}_a$ denote the set of all directed paths in this zone
+graph that begin at an entrance vertex and end at an exit vertex.  
+Every $o\to d$ path in ${\mathcal G}[a]$ has a unique restriction in
+${\mathcal Z}_a$, and for any two $o\to d$ paths $\pi_1,\pi_2$,
+\[
+w(\pi_2)-w(\pi_1)
+=
+\frac{1}{|C^*|}
+\int_{x_{\min}}^{x_{\max}}
+\bigl(\delta(x,a,\rho_{\pi_2})-\delta(x,a,\rho_{\pi_1})\bigr)
+\,\chi_a(x)\,dx.
+\]
+
+\medskip
+\noindent
+Since $\chi_a(x)$ has constant sign on $(x_{\min},x_{\max})$, extremality
+of the middle segment $\widehat{\pi}_a$ in the pointwise order on embedded
+paths is necessary and sufficient for mode $a$ to admit no shorter path:
+
+\begin{enumerate}
+\item[(1)]
+If $p_{\mathrm{in}}[a] < p_{\mathrm{out}}[a]$, then 
+$\chi_a(x)>0$ on $(x_{\min},x_{\max})$, and
+\[
+\widehat{\pi}_a
+\text{ is pointwise \emph{minimal} among all paths in }
+{\mathcal Z}_a.
+\]
+That is, for every $\pi\in{\mathcal Z}_a$,
+\[
+\delta(x,a,\rho_{\widehat{\pi}_a}) 
+\;\le\;
+\delta(x,a,\rho_{\pi}) 
+\quad
+\text{for all } x\in[x_{\min},x_{\max}],
+\]
+with strict inequality on an open subinterval implying 
+$w(\pi)>w(\pi^*)$.
+
+\item[(2)]
+If $p_{\mathrm{out}}[a] < p_{\mathrm{in}}[a]$, then 
+$\chi_a(x)<0$ on $(x_{\min},x_{\max})$, and
+\[
+\widehat{\pi}_a
+\text{ is pointwise \emph{maximal} among all paths in }
+{\mathcal Z}_a.
+\]
+That is, for every $\pi\in{\mathcal Z}_a$,
+\[
+\delta(x,a,\rho_{\pi})
+\;\le\;
+\delta(x,a,\rho_{\widehat{\pi}_a})
+\quad
+\text{for all } x\in[x_{\min},x_{\max}],
+\]
+with strict inequality on an open subinterval implying 
+$w(\pi)>w(\pi^*)$.
+\end{enumerate}
+
+\noindent
+In particular, when $|P[i]|=1$ for every mode $i$, mode $a$ admits no
+shorter path if and only if the middle segment $\widehat{\pi}_a$ is
+extremal (minimal or maximal, depending on the order of the tight points)
+in ${\mathcal Z}_a$.
+
+\paragraph{Characterization of “No Shorter Path” for Mode $a$ (Case $|P[i]|=1$). Version 2}
+Let $\pi$ be the current $o\to d$ path in ${\mathcal G}[a]$, and let
+\[
+x_{\min}=p_{\mathrm{in}}[a]\wedge p_{\mathrm{out}}[a],
+\qquad
+x_{\max}=p_{\mathrm{in}}[a]\vee p_{\mathrm{out}}[a].
+\]
+Since $\chi_a(x)=0$ outside $(x_{\min},x_{\max})$, the weight of any
+$o\to d$ path depends only on its restriction to this interval. 
+Write $\widehat\pi_a:=\pi\!\mid_{[x_{\min},x_{\max}]}$ for the portion of
+$\pi$ lying between the two tight points.
+
+If $\pi'$ is any other $o\to d$ path in ${\mathcal G}[a]$ with restriction
+$\widehat\pi'_a$, then
+\[
+w(\pi')-w(\pi)
+=
+\frac{1}{|C^*|}
+\int_{x_{\min}}^{x_{\max}}
+\bigl(\delta_{\pi'}(x,a)-\delta_{\pi}(x,a)\bigr)\,\chi_a(x)\,dx.
+\]
+
+When $p_{\mathrm{in}}[a]<p_{\mathrm{out}}[a]$, $\chi_a(x)>0$ on 
+$(x_{\min},x_{\max})$, so $w(\pi')\ge w(\pi)$ for all such $\pi'$ if and
+only if
+\[
+\delta_{\pi}(x,a)\;\le\;\delta_{\pi'}(x,a)
+\qquad
+\text{for all }x\in[x_{\min},x_{\max}].
+\]
+That is, $\widehat\pi_a$ is pointwise \emph{minimal} among all restrictions
+of $o\to d$ paths to $(x_{\min},x_{\max})$.
+
+When $p_{\mathrm{out}}[a]<p_{\mathrm{in}}[a]$, the kernel is negative on
+$(x_{\min},x_{\max})$, and $w(\pi')\ge w(\pi)$ for all $\pi'$ if and only
+if
+\[
+\delta_{\pi'}(x,a)\;\le\;\delta_{\pi}(x,a)
+\qquad
+\text{for all }x\in[x_{\min},x_{\max}].
+\]
+Thus $\widehat\pi_a$ is pointwise \emph{maximal}.
+
+In either case, a shorter path exists if and only if there exists a path
+$\pi'$ whose restriction $\widehat\pi'_a$ lies strictly below (in the first
+case) or strictly above (in the second case) $\widehat\pi_a$ on a set of
+positive measure.
+
+\subsection{Geometry of Active Intervals for Adjacent Modes}
+
+Fix a pivot mode $a$ and consider the two edges of the cycle $C^*$ that
+meet at $a$: the incoming edge $c\to a$ and the outgoing edge 
+$a\to b$.  Recall that the tight points for mode $a$ are
+\[
+p_{\mathrm{in}}[a] = p[c,a],
+\qquad
+p_{\mathrm{out}}[a] = p[a,b].
+\]
+Similarly, for mode $b$ the incoming tight point is
+\[
+p_{\mathrm{in}}[b] = p[a,b],
+\]
+coming from the same edge $a\to b\in C^*$.  Let $b\to e$ denote the next
+edge of the cycle $C^*$ after $a\to b$, so that
+\[
+p_{\mathrm{out}}[b] = p[b,e].
+\]
+(We note the special case where $C^*$ contains only two edges; then
+$c=b$ and $e=a$.)
+
+\medskip
+\noindent
+For each mode $i$, recall that its signed indicator function
+$\chi_i(\cdot)$ is nonzero only on the open interval between its two
+tight points:
+\[
+I_i := \bigl(p_{\mathrm{in}}[i]\wedge p_{\mathrm{out}}[i],\;
+             p_{\mathrm{in}}[i]\vee p_{\mathrm{out}}[i]\bigr).
+\]
+The sign of $\chi_i$ on $I_i$ is positive when
+$p_{\mathrm{in}}[i] < p_{\mathrm{out}}[i]$ and negative when the reverse
+inequality holds.
+
+\medskip
+\noindent
+Since $p_{\mathrm{out}}[a] = p_{\mathrm{in}}[b]$, the hinge
+point must be one of the two endpoints of $I_a$ and also one of the two
+endpoints of $I_b$.  There are therefore four possible geometric
+configurations for how the active intervals $I_a$ and $I_b$ meet at the
+hinge~$p[a,b]$:
+\begin{description}
+\item[(A1,B1)]  
+$p_{\mathrm{in}}[a] < p[a,b] < p_{\mathrm{out}}[b]$.
+Thus
+\[
+I_a = \bigl(p_{\mathrm{in}}[a],\,p[a,b]\bigr),\qquad
+I_b = \bigl(p[a,b],\,p_{\mathrm{out}}[b]\bigr),
+\]
+with $\chi_a>0$ on $I_a$ and $\chi_b>0$ on $I_b$.
+
+\item[(A1,B2)]  
+$p_{\mathrm{in}}[a] < p[a,b]$ and $p_{\mathrm{out}}[b] < p[a,b]$.
+Thus
+\[
+I_a = \bigl(p_{\mathrm{in}}[a],\,p[a,b]\bigr),\qquad
+I_b = \bigl(p_{\mathrm{out}}[b],\,p[a,b]\bigr),
+\]
+with $\chi_a>0$ on $I_a$ and $\chi_b<0$ on $I_b$.
+
+\item[(A2,B1)]  
+$p[a,b] < p_{\mathrm{in}}[a]$ and $p[a,b] < p_{\mathrm{out}}[b]$.
+Thus
+\[
+I_a = \bigl(p[a,b],\,p_{\mathrm{in}}[a]\bigr),\qquad
+I_b = \bigl(p[a,b],\,p_{\mathrm{out}}[b]\bigr),
+\]
+with $\chi_a<0$ on $I_a$ and $\chi_b>0$ on $I_b$.
+
+\item[(A2,B2)]  
+$p[a,b] < p_{\mathrm{in}}[a]$ and $p_{\mathrm{out}}[b] < p[a,b]$.
+Thus
+\[
+I_a = \bigl(p[a,b],\,p_{\mathrm{in}}[a]\bigr),\qquad
+I_b = \bigl(p_{\mathrm{out}}[b],\,p[a,b]\bigr),
+\]
+with $\chi_a<0$ on $I_a$ and $\chi_b<0$ on $I_b$.
+\end{description}
+
+\subsubsection*{A Reachability Criterion in Subcase $m_b < b < a$}
+
+We are in Case~(A1,B2) and in the subcase where
+\[
+a > b,\qquad m_a > m_b,\qquad m_b < b,
+\]
+and the hinge vertex is the descending crossing
+\[
+(m_a,m_b)\quad\text{at abscissa }p[a,b] = s[m_a,m_b].
+\]
+
+Let $t$ denote the predecessor vertex in ${\mathcal G}[b]$ on the edge 
+leading into $(m_a,m_b)$ along the pasted path for mode~$b$.
+Because $m_b<b$ and the hinge lies to the right of $x_p[b]$, we know that
+$t$ lies on the \emph{descending} side of ${\mathcal G}[b]$. 
+Thus
+\[
+t = (q,r),\qquad q>r,\qquad m_b\in\{q,r\},
+\]
+and the crossing abscissa satisfies
+\[
+s[q,r] < p[a,b].
+\]
+Since $q,r \le b < a$, the vertex $t=(q,r)$ is also a descending vertex
+in ${\mathcal G}[a]$.
+
+\paragraph{A Reachability Sufficient Condition.}
+Consider the descending vertices in ${\mathcal G}[a]$ that contain the pivot
+mode $a$, namely the ordered pairs
+\[
+(a,\ell),\qquad \ell < a.
+\]
+They appear in ${\mathcal G}[a]$ at the descending crossing abscissae $s[a,\ell]$.
+Because ${\mathcal G}[a]$ connects descending groups in increasing order of
+abscissae, if for some mode $\ell\in\{q,r\}$ we have
+\begin{equation}
+s[a,\ell] \;<\; s[q,r],                                          
+\label{eq:reach-condition}
+\end{equation}
+then ${\mathcal G}[a]$ contains a directed edge (or a finite sequence of edges,
+all following mode~$\ell$) from the descending vertex $(a,\ell)$ to the
+descending vertex $(q,r)$.
+
+Since the origin $o$ connects to the ascending groups for each mode $c\ge a$
+with $g(0,c)=-U$, and since ${\mathcal G}[a]$ connects all ascending and
+descending groups for mode $a$, we obtain a directed path
+\[
+o \;\longrightarrow\; \cdots \;\longrightarrow\; (a,\ell)
+ \;\longrightarrow\;(q,r).
+\]
+Thus $(q,r)$ is reachable from $o$ in ${\mathcal G}[a]$ whenever the
+inequality~\eqref{eq:reach-condition} holds.
+
+\paragraph{Consequence for Minimality of $\widehat{\pi}_a$.}
+In Case~$m_a>m_b$, the curve $\delta(\cdot,a)$ follows mode~$m_a$ into the
+hinge, while the competitor curve obtained by following mode~$\ell=m_b$
+into the hinge lies strictly below it on a left-neighbourhood of the hinge
+crossing $s[m_a,m_b]$.  
+If the predecessor vertex $t=(q,r)$ of the $m_b$--edge is reachable from $o$
+in ${\mathcal G}[a]$, then the path for mode~$a$ could switch into that
+$m_b$--edge and achieve strictly smaller values on the interval $(s[q,r],\,
+s[m_a,m_b))$, contradicting the assumption that the current pasted path
+$\widehat{\pi}_a$ is pointwise minimal on~$I_a$.
+
+In summary:
+\[
+\boxed{\ 
+\min\{s[a,q],\,s[a,r]\} < s[q,r]
+\quad\Longrightarrow\quad 
+t=(q,r)\text{ is reachable in }{\mathcal G}[a],
+\ }
+\]
+and this reachability contradicts minimality of $\widehat{\pi}_a$ in
+Case~$m_a>m_b$.
+
+\end{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\noindent
+\textbf{Case 2.}\\
+Assume to the contrary that
+\[
+x_p(i,\gamma) < x_{-p}(i,\gamma) < x_p(j,\gamma).
+\]
+
+Because $x_{p}(i,\gamma)<x_{-p}(i,\gamma)$, the function $g(\cdot,i)$ is strictly
+concave, and
+\[
+g(x,i)<-p \quad \text{for all } x>x_{-p}(i,\gamma).
+\]
+In particular,
+\begin{equation}
+g\big(x_p(j,\gamma),i\big)<g\big(x_p(j,\gamma),j\big)=-p.\label{eq:case2-left}
+\end{equation}
+
+
+Next, recall that for any mode $m$ for which both $x_p(m,\gamma)$ and
+$x_{-p}(m,\gamma)$ exist, the point $\gamma/h$ lies strictly between them and hence, in particular,
+\[
+x_{-p}(i,\gamma)<\gamma/h<x_p(i,\gamma).
+\]
+Since $\gamma/h>x_{-p}(i,\gamma)<x_{p}(j,\gamma) $, 
+$x_{-p}(j,\gamma)$ cannot lie in the interval
+$\bigl(x_{-p}(i,\gamma),\,x_{p}(j,\gamma)\bigr]$ and therefore
+\[
+g(x,j)<-p \quad \text{for all } x\in\bigl[x_{-p}(i,\gamma),\,x_{p}(j,\gamma)\bigr).
+\]
+In particular,
+\begin{equation}
+-p = g\big(x_{-p}(i,\gamma),i\big)>g\big(x_{-p}(j,\gamma),j\big). \label{eq:case2-right}
+\end{equation}
+
+By continuity of $g(\cdot,i)-g(\cdot,j)$, \eqref{eq:case2-left} and
+\eqref{eq:case2-right} imply the existence of a point
+\[
+x^*\in\bigl(x_{-p}(i,\gamma),\,x_{p}(j,\gamma)\bigr)
+\]
+such that
+\[
+g(x^*,i)=g(x^*,j)<-p \text{ and } g^\prime(x^*,i)-g^\prime(x^*,j) \le 0.
+\]
+
+
+By \eqref{eq:ODEidentity}
+\[
+0 \ge g'(x^*,i)-g'(x^*,j)
+=\frac{2}{\sigma^2}\,\bigl(u[j]-u[i]\bigr)\,\bigl(g(x^*,i)+p\bigr) > 0
+\]
+a contradiction proving that the ordering
+$x_p(i,\gamma)<x_{-p}(i,\gamma)<x_p(j,\gamma)$ cannot occur.
+
+\noindent
+\textbf{Case 3.}\\
+Assume to the contrary that
+\[
+x_p(j,\gamma) < x_{-p}(j,\gamma) < x_p(i,\gamma).
+\]
+
+By definition,
+\[
+g\big(x_p(j,\gamma),j\big)=-p.
+\]
+Because $x_p(j,\gamma)<x_{-p}(j,\gamma)$, the function $g(\cdot,j)$ is strictly
+concave, and
+\[
+g(x,j)<-p \quad \text{for all } x> x_{-p}(j,\gamma).
+\]
+In particular,
+\begin{equation}
+g\big(x_p(i,\gamma),j\big)<
+g\big(x_p(i,\gamma),i\big)=-p.
+\label{eq:case3-right}
+\end{equation}
+
+Next, recall that for any mode $m$ for which both $x_p(m,\gamma)$ and
+$x_{-p}(m,\gamma)$ exist, the point $\gamma/h$ lies strictly between them and hence, in particular,
+\[
+x_p(j,\gamma)<x_{-p}(j,\gamma)<\gamma/h.
+\]
+Since $\gamma/h<x_{-p}(j,\gamma)<x_p(i,\gamma)$, the point $x_{-p}(i,\gamma)$ cannot lie in the interval
+$\bigl[x_{-p}(j,\gamma),\,x_p(i,\gamma)\bigr]$ and therefore
+\[
+g(x,i)<-p \quad \text{for all } x\in\bigl[x_{-p}(j,\gamma),\,x_p(i,\gamma)\bigr).
+\]
+In particular,
+\begin{equation}
+g\big(x_{-p}(j,\gamma),i\big)<g\big(x_{-p}(j,\gamma),j\big)=-p.
+\label{eq:case3-left}
+\end{equation}
+
+
+By continuity of $g(\cdot,i)-g(\cdot,j)$, \eqref{eq:case3-right} and
+\eqref{eq:case3-left} imply the existence of a point
+\[
+x^*\in\bigl(x_{-p}(j,\gamma),\,x_p(i,\gamma)\bigr)
+\]
+such that
+\[
+g(x^*,i)=g(x^*,j)<-p \quad \text{and} \quad g^\prime(x^*,i)-g^\prime(x^*,j) \le 0.
+\]
+
+By \eqref{eq:ODEidentity},
+\[
+0 \le g'(x^*,i)-g'(x^*,j)
+=\frac{2}{\sigma^2}\,\bigl(u[j]-u[i]\bigr)\,\bigl(g(x^*,i)+p\bigr) \;>\; 0,
+\]
+a contradiction proving that the ordering
+\[
+x_p(j,\gamma) < x_{-p}(j,\gamma) < x_p(i,\gamma)
+\]
+cannot occur.
+
+\noindent
+\textbf{Case 4.}\\
+Assume to the contrary that
+\[
+x_p(j,\gamma) < x_{-p}(i,\gamma) < x_p(i,\gamma).
+\]
+
+By definition,
+\[
+g\big(x_p(j,\gamma),j\big)=-p.
+\]
+Because $x_p(i,\gamma)>x_{-p}(i,\gamma)$, the function $g(\cdot,i)$ is strictly
+convex, and
+\[
+g(x,i)>-p \quad \text{for all } x<x_{-p}(i,\gamma).
+\]
+In particular,
+\begin{equation}
+g\big(x_p(j,\gamma),i\big)>
+g\big(x_p(j,\gamma),j\big)=-p.
+\label{eq:case4-right}
+\end{equation}
+
+Next, recall that for any mode $m$ for which both $x_p(m,\gamma)$ and
+$x_{-p}(m,\gamma)$ exist, the point $\gamma/h$ lies strictly between them and hence, in particular,
+\[
+x_p(j,\gamma)<x_{-p}(i,\gamma)<\gamma/h.
+\]
+Since $\gamma/h>x_{-p}(i,\gamma)>x_p(j,\gamma)$, the point $x_{-p}(j,\gamma)$ cannot lie in the interval
+$\bigl[x_{p}(j,\gamma),\,x_{-p}(i,\gamma)\bigr]$ and therefore
+\[
+g(x,j)>-p \quad \text{for all } x\in\bigl[x_{p}(j,\gamma),\,x_{-p}(i,\gamma)\bigr).
+\]
+In particular,
+\begin{equation}
+g\big(x_{-p}(i,\gamma),j\big)>g\big(x_{-p}(i,\gamma),j\big)=-p.
+\label{eq:case4-left}
+\end{equation}
+
+
+By continuity of $g(\cdot,i)-g(\cdot,j)$, \eqref{eq:case4-right} and
+\eqref{eq:case4-left} imply the existence of a point
+\[
+x^*\in\bigl(x_{p}(j,\gamma),\,x_{-p}(i,\gamma)\bigr)
+\]
+such that
+\[
+g(x^*,i)=g(x^*,j)>-p \quad \text{and} \quad g^\prime(x^*,i)-g^\prime(x^*,j) \le 0.
+\]
+
+By \eqref{eq:ODEidentity},
+\[
+0 \ge g'(x^*,i)-g'(x^*,j)
+=\frac{2}{\sigma^2}\,\bigl(u[j]-u[i]\bigr)\,\bigl(g(x^*,i)+p\bigr) \;<\; 0,
+\]
+a contradiction proving that the ordering
+\[
+x_p(j,\gamma) < x_{-p}(i,\gamma) < x_p(i,\gamma)
+\]
+cannot occur.
+
+
+
+\begin{lemma}
+\label{lem:no-xm-between-xp}
+Let $i>j$. Suppose that both $x_p(i,\gamma)$ and
+$x_p(j,\gamma)$ exist. Then neither 
+$x_{-p}(i,\gamma)$ nor $x_{-p}(j,\gamma)$ can lie strictly between them.
+\end{lemma}
+\begin{proof} We consider in detail the case $x_p(i,\gamma) < x_{-p}(j,\gamma) < x_p(j,\gamma)$. The other cases are analogous.
+Assume to the contrary that
+\[
+x_p(i,\gamma) < x_{-p}(j,\gamma) < x_p(j,\gamma).
+\]
+
+By definition,
+\[
+g\big(x_p(i,\gamma),i\big)=-p.
+\]
+Because $x_{-p}(j,\gamma)<x_p(j,\gamma)$, the function $g(\cdot,j)$ is strictly
+convex, and
+\[
+g(x,j)>-p \quad \text{for all } x<x_{-p}(j,\gamma).
+\]
+In particular,
+\begin{equation}
+g\big(x_p(i,\gamma),j\big)>g\big(x_p(i,\gamma),i\big)=-p.\label{eq:case1-left}
+\end{equation}
+
+
+Next, recall that for any mode $m$ for which both $x_p(m,\gamma)$ and
+$x_{-p}(m,\gamma)$ exist, the point $\gamma/h$ lies strictly between them and hence, in particular,
+\[
+x_{-p}(j,\gamma)<\gamma/h<x_p(j,\gamma).
+\]
+Since $x_p(i,\gamma)<x_{-p}(j,\gamma) <\gamma/h$, 
+$x_{-p}(i,\gamma)$ cannot lie in the interval
+$\bigl(x_p(i,\gamma),\,x_{-p}(j,\gamma)\bigr]$ and therefore
+\[
+g(x,i)>-p \quad \text{for all } x\in\bigl(x_p(i,\gamma),\,x_{-p}(j,\gamma)\bigr].
+\]
+In particular,
+\begin{equation}
+g\big(x_{-p}(j,\gamma),i\big)>g\big(x_{-p}(j,\gamma),j\big)=-p. \label{eq:case1-right}
+\end{equation}
+
+By continuity of $g(\cdot,i)-g(\cdot,j)$, \eqref{eq:case1-left} and
+\eqref{eq:case1-right} imply the existence of a point
+\[
+x^*\in\bigl(x_p(i,\gamma),\,x_{-p}(j,\gamma)\bigr)
+\]
+such that
+\[
+g(x^*,i)=g(x^*,j)>-p \text{ and } g^\prime(x^*,i)-g^\prime(x^*,j) \ge 0.
+\]
+
+
+By \eqref{eq:ODEidentity}
+\[
+0 \ge g'(x^*,i)-g'(x^*,j)
+=\frac{2}{\sigma^2}\,\bigl(u[j]-u[i]\bigr)\,\bigl(g(x^*,i)+p\bigr) < 0
+\]
+a contradiction proving that the ordering
+$x_p(i,\gamma)<x_{-p}(j,\gamma)<x_p(j,\gamma)$ cannot occur.
+
+
+\end{proof}
+
+\begin{corollary}\label{cor:global-order-hpos}
+Assume that \(x_p(i,\gamma)\) exists and is real for every mode \(i\).
+Then, when  \(h>0\)
+\begin{equation}\label{eq:global-order-hpos}
+x_{-p}(u>0)
+\;<\;
+x_p(u<0)
+\;<\;
+\frac{\gamma}{h}
+\;<\;
+x_p(u>0)
+\;<\;
+x_{-p}(u<0, c<0),
+\end{equation}
+and when  \(h<0\)
+\begin{equation}\label{eq:global-order-hpos}
+x_{-p}(u>0,c>0)
+\;<\;
+x_p(u<0)
+\;<\;
+\frac{\gamma}{h}
+\;<\;
+x_p(u>0)
+\;<\;
+x_{-p}(u<0),
+\end{equation}
+where, for example, 
+\begin{eqnarray*}
+%x_{-p}(u>0) & \equiv & \{x_{-p}(i,\gamma): u(i) > 0\},\\
+%x_{p}(u<0) & \equiv  & \{x_{-}(i,\gamma): u(i) < 0\},\\
+%x_{p}(u>0) & \equiv & \{x_{p}(i,\gamma): u(i) > 0\},\\
+x_{-p}(u<0, c<0)& \equiv & \{x_{-p}(i,\gamma): u(i) < 0 \text{ and } c(i) < 0\}
+\end{eqnarray*}
+and the inequality $A < B$ indicates that each member of the set $A$ is less than each member of the set $B$.  
+\end{corollary}
+
+\paragraph{The BAR}
+We can compute the average cost of a policy $\Phi$ using the Basic Adjoint Relation of BAR of 
+\begin{itemize}
+\item HARRISON, J. M. AND WILLIAMS, R. J. (1987a). Brownian models of open queueing networks with homogeneous customer populations. {\it Stochastics} 22, 77–115.
+\item  HARRISON, J. M. AND WILLIAMS, R. J. (1987b). Multidimensional reflected Brownian motions having exponential stationary distributions. {\it Ann. Prob.} 15, 115–137
+\end{itemize}
+In particular, consider first the single-mode policy that maintains drift rate $\mu$ on the entire domain $[0, \Theta]$ so that 
+\[X[T] = X[0] + \mu T +\sigma B[T] + L[T] - R[T]\]
+Let $\pi$ be a stationary distribution of the process $X$ and define 
+\[EX_{\mu} = \int_0^\Theta x \pi[dx] \quad ER_\mu =\lim_{T\to \infty}\frac{{\mathbb E}[R[T]]}{T} \quad  EL_\mu =\lim_{T\to \infty}\frac{{\mathbb E}[L[T]]}{T}\]
+For each twice continuously differentiable function $f:[0,\Theta]\to {\mathbb R}$, 
+\[ 0 = \int_0^\Theta \left(\frac{\sigma^2}{2}f^{\prime\prime}(x) + \mu f^\prime(x)\right)\pi[dx]+f^\prime[0]EL_\mu - f^\prime[\Theta]ER_\mu.\]
+Choosing $f(x) = x$ we see that 
+\[ 0 = \int_0^\Theta  \mu\pi[dx]+EL_\mu -ER_\mu = \mu+EL_\mu -ER_\mu.\]
+Choosing $f[x] = x^2$ we see that 
+\[ 0 = \int_0^\Theta \left(\sigma^2 + 2\mu x\right)\pi[dx] -2\Theta ER_\mu = \sigma^2 + 2\mu EX_\mu -2\Theta ER_\mu .\]
+Choosing $f[x] = e^{-\frac{2\mu}{\sigma^2}x}$ we see that 
+\[ 0 = \int_0^\Theta \left(\frac{\sigma^2}{2}\frac{4\mu^2}{\sigma^4} e^{-\frac{2\mu}{\sigma^2}x}- \mu\frac{2\mu}{\sigma^2} e^{-\frac{2\mu}{\sigma^2}x}\right)\pi[dx]-\frac{2\mu}{\sigma^2}EL_\mu +\frac{2\mu}{\sigma^2} e^{-\frac{2\mu}{\sigma^2}\Theta}ER_\mu.\]
+And hence
+\[ 0 =-EL_\mu + e^{-\frac{2\mu}{\sigma^2}\Theta}ER_\mu.\]
+Solving these three equations for $EX_\mu$, $EL_\mu$ and $ER_\mu$ we see that 
+\begin{eqnarray*}
+ER_\mu & = & \frac{\mu}{1-e^{-\frac{2\mu}{\sigma^2}\Theta}}\\
+EL_\mu & = & \frac{\mu}{e^{\frac{2\mu}{\sigma^2}\Theta}-1}\\
+EX_\mu & = & \frac{\Theta}{1-e^{-\frac{2\mu}{\sigma^2}\Theta}}-\frac{\sigma^2}{2\mu}
+\end{eqnarray*}
+Thus, the average cost of the single mode policy is 
+\[ h EX_\mu + U EL_\mu + M ER_\mu +p \mu =p\mu + h\left(\frac{\Theta}{1-e^{-\frac{2\mu}{\sigma^2}\Theta}}-\frac{\sigma^2}{2\mu}\right) + U\frac{\mu}{e^{\frac{2\mu}{\sigma^2}\Theta}-1} + M \frac{\mu}{1-e^{-\frac{2\mu}{\sigma^2}\Theta}}\]
+
+More generally, consider a policy $\Phi$ with mode than one recurrent mode and consider a recurrent mode $i$ and a point $z\in(s_i,S_i)$. When $\beta[i] = i$, replace $s_i$ with $-\infty$ and when $\tau[i] = i$, replace $S_i$ with $\infty$. Define the  process
+\[X[T] = z + u[i]T + \sigma B[T]+L[T] -R[T]  - (S_i-z)I[T,S_i] + (z-s_i)I[T,s_i]\]
+with impulse control at $s_i$ and $S_i$ both of which return the process to $z$,
+where $I[T,s_i] = \sum_{t<T}1_{X[t-]=s_i}$ counts the times the process reaches $s_i$ by time $T$ (the term $(z-s_i)I[T,s_i]= 0$ if $\beta[i] = i$) and, similarly, 
+$I[T,S_i] = \sum_{t<T}1_{X[t-]=S_i}$ counts the times the process reaches $S_i$ by time $T$ (the term $ (S_i-z)I[T,S_i] = 0$ if $\tau[i] = i$). Let $\pi$ be a stationary distribution. Let $p[z,i,s_i]$ be the probability that, starting at $X[0] = z$, the process $X[t]$ with drift $u[i]$ hits $s_i$ before hitting $S_i$. Similarly, let $p[z,i,S_i]$ be the probability that, starting at $X[0] = z$, the process $X[t]$ with drift $u[i]$ hits $S_i$ before hitting $s_i$. Evidently $p[z,i,s_i] +p[z,i,S_i] = 1$. Let $EX_i[z]$ denote the average value of $X[t]$ over the time the process is in $(s_i,S_i)$ given $X[0] = z$, i.e., $EX_i[z] = \int_{s_i\vee 0}^{S_i\wedge \Theta}x\pi[dx]$.  When $\beta[i] = i$, we let $EL_i[z]$ denote the average rate of instantaneous control required to keep the process $X[t]$ non-negative  while $X[t]\le S_i$ given $X[0] = z$, i.e., $EL_i[z] = \lim_{T\to \infty}\frac{{\mathbb E}[L(T)]}{T}$ and when $\tau[i] = i$, we let $ER_i[z]$ denote the average rate of instantaneous control required to keep the process $X[t]$ from exceeding $\Theta$, while $X[t]\ge s_i$ given $X[0] = z$, i.e., $ER_i[z] = \lim_{T\to \infty}\frac{{\mathbb E}[R(T)]}{T}$. Note that $EL_i[z] = 0$ when $\beta[i] >i$ and $ER_i[z]  = 0$ when $\tau[i]< i$. 
+
+Let 
+\[\mathrm{Cost}_i[z] = p u[i] + h EX_i[z] + U EL_i[z] + M ER_i[z]. \]
+
+Define $ET_i[z]$ to be the expected time for the process $X[t]$ to hit $\{s_i, S_i\}$ (Here, the replacements $s_i = -\infty$ if $\beta[i] = i$, etc.\ are important) given $X[0] = z$. Finally, define $r[z,i,s_i]$ to be the average rate a which the process $X[t]$ reaches $s_i$ and $r[z,i,S_i]$ to be the average rate a which the process $X[t]$ reaches $S_i$   given $X[0]= z$, i.e., $r[z,i,s_i] = \lim_{T\to\infty}\frac{{\mathbb E}[I[T,s_i]]}{T}$ and $r[z,i,S_i] = \lim_{T\to\infty}\frac{{\mathbb E}[I[T,S_i]]}{T}$. When $\beta[i] = i$, $r[z,i,S_i] = 1/ET_i[z]$ and when $\tau[i] = i$, $r[z,i,s_i] = 1/ET_i[z]$. When $\beta[i] > i > \tau[i]$, $r[z,i,s_i]$ and $r[z,i,S_i]$ are defined by:
+\begin{eqnarray}
+r[z,i,s_i]+r[z,i,S_i] & =&  1/ET_i[z]\\
+r[z,i,s_i]ET_i[z] & = & p[z,i,s_i]\\
+r[z,i,S_i]ET_i[z] & = & p[z,i,S_i]
+\end{eqnarray}
+
+Now, by Ito's formula, for each twice differentiable function $f:[s_i\vee 0,S_i\wedge \Theta]\to {\mathbb R}$, 
+\begin{eqnarray*} 0 & =&  \int_{s_i\vee 0}^{S_i\wedge \Theta}\left(\frac{\sigma^2}{2}f^{\prime\prime}(x) + u[i] f^\prime(x)\right)\,d\pi[x] \\
+ & &+ \begin{cases}r[z,i,s_i](f[z]-f[s_i]) & \beta[i] >i\\
+                    f^\prime[0]EL_i[z] & \beta[i] = i\end{cases}\\              
+  & &   -\begin{cases} r[z,i,S_i](f[S_i]-f[z]) & \tau[i]<i\\
+                              f^\prime[\Theta]ER_i[z] & \tau[i] = i\end{cases}.
+\end{eqnarray*}
+Choosing $f(x) = x$ we see that 
+\[ 0 = u[i] +\begin{cases} r[z,i,s_i](z-s_i) & \beta[i] > i\\ EL_i[z] & \beta[i] = i\end{cases}+\begin{cases}r[z,i,S_i](z-S_i)& \tau[i] <i \\-ER_i[z] & \tau[i]=i\end{cases}.\]
+Choosing $f(x) = x^2$ we see that 
+\[ 0 = \sigma^2 + 2u[i]EX_i[z]+ \begin{cases}r[z,i,s_i](z^2-s_i^2) & \beta[i] > i\\0&\beta[i]=i\end{cases}+\begin{cases}r[z,i,S_i](z^2-S_i^2)& \tau[i] <i \\- 2\Theta ER_i[z] & \tau[i]=i\end{cases}.\]
+Choosing $f[x] = e^{-\frac{2u[i]}{\sigma^2}x}$ we see that 
+\[ \frac{\sigma^2}{2}\frac{4u[i]^2}{\sigma^4}e^{-\frac{2u[i]}{\sigma^2}x}- u[i] \frac{2u[i]}{\sigma^2}e^{-\frac{2u[i]}{\sigma^2}x} = 0\]
+and hence
+\[0 = \begin{cases} r[z,i,s_i](e^{-\frac{2u[i]}{\sigma^2}z}-e^{-\frac{2u[i]}{\sigma^2}s_i}) & \beta[i] > i\\
+                             -\frac{2u[i]}{\sigma^2}EL_i[z] & \beta[i]=i\end{cases} 
+       +\begin{cases}r[z,i,S_i](e^{-\frac{2u[i]}{\sigma^2}z}-e^{-\frac{2u[i]}{\sigma^2}S_i})&\tau[i]< i\\
+                                          \frac{2u[i]}{\sigma^2}e^{-\frac{2u[i]}{\sigma^2}\Theta}ER_i[z]&\tau[i] =i\end{cases}.\]
+
+
